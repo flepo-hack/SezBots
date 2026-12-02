@@ -65,9 +65,10 @@ is the original reference.
 - Patched `SezBots.apk`: package `com.sezbots.app`, label SezBots, unlimited
   credits/pass, no quiz/analytics/update, dodge+respawn defaults on, stronger
   dodge, auto-feed target (<=140 px, max cell >=35, every 250 ms), max 45 saved
-  bots with one-at-a-time auto-refill, floating SEZ overlay (EMG/disconnect/
-  target name) via `classes2.dex` + SYSTEM_ALERT_WINDOW, versionName 6.0.0.
+  bots with one-at-a-time active-only auto-refill, floating SEZ overlay
+  (PopupWindow, EMG/disconnect/target name, recent-name memory) via
+  `classes2.dex` + SYSTEM_ALERT_WINDOW, versionName 6.0.0.
 - Built by patching smali -> assemble classes.dex -> replace in original zip
   -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
   apktool resource rebuild fails with the old Debian framework; avoid it.
-- SHA-256: `d6041feca415041c8112eee75bcc23f3f31c7fad12ab2c83b7554383ce50a147`.
+- SHA-256: `c0f65139e9ac7d6c51709dc2ba0f265606ab7b874aa9494fb9fef1427e5b872d`.

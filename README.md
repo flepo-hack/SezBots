@@ -98,12 +98,17 @@ androguard-työkaluilla.
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
 - **Max 45 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
-  tallennettuja botteja on enintään 45. Kun botteja on 1–44, auto-refill luo
-  yhden uuden botin kerrallaan, jotta luonti ei lagaa.
+  tallennettuja botteja on enintään 45. Kun botteja on 1–44 **ja botti on
+  aktiivinen**, auto-refill luo yhden uuden botin kerrallaan, jotta luonti ei
+  lagaa. Ennen connectia poolia ei täytetä turhaan.
 - **SEZ-overlay:** pieni kelluva SEZ-nappi avaa pienen valikon, jossa on
-  EMG mode, Disconnect, target-nimen syöttö ja Set name. Overlay vaatii
-  "Display over other apps" -oikeuden; sovellus avaa overlay-asetukset
-  ensimmäisellä kerralla.
+  EMG mode, Disconnect, target-nimen syöttö ja Set name. Valikko käyttää
+  `PopupWindow`-toteutusta ja jokainen virhe näytetään Toastina, joten
+  sovellus ei kaadu. Overlay vaatii "Display over other apps" -oikeuden;
+  sovellus avaa overlay-asetukset ensimmäisellä kerralla.
+- **Vanhat nimet muistetaan:** overlay tallentaa viimeiset 10 target-nimeä ja
+  ehdottaa niitä AutoComplete-kentässä. Myös botit, party-koodi, target ja
+  EMG-tila säilyvät `bots_pool.json`-tiedostossa uudelleenkäynnistysten yli.
 - Brändäys: UI ja notifikaatiot "SezBots", versionName 6.0.0.
 - Allekirjoitettu paikallisella avaimella (v2/v3). Ei Play Store -julkaisu.
 
@@ -133,7 +138,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-d6041feca415041c8112eee75bcc23f3f31c7fad12ab2c83b7554383ce50a147  SezBots.apk
+c0f65139e9ac7d6c51709dc2ba0f265606ab7b874aa9494fb9fef1427e5b872d  SezBots.apk
 ```
 
 ## Testit
@@ -141,7 +146,14 @@ d6041feca415041c8112eee75bcc23f3f31c7fad12ab2c83b7554383ce50a147  SezBots.apk
 ```sh
 node tests/sezbot_logic.test.js
 node tests/sezbot_ws.test.js
+python3 tests/test_pool_logic.py
+python3 tests/test_apk.py
 ```
+
+`test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
+v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
+45-rajalogiikan, auto-refillin, overlayn ja rajattomat creditit. `jadx` on
+valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat
 muun muassa EMG:n suunnan, isompien pelaajien väistön, virusten väistön
