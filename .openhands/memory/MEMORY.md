@@ -71,4 +71,4 @@ is the original reference.
 - Built by patching smali -> assemble classes.dex -> replace in original zip
   -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
   apktool resource rebuild fails with the old Debian framework; avoid it.
-- SHA-256: `c0f65139e9ac7d6c51709dc2ba0f265606ab7b874aa9494fb9fef1427e5b872d`.
+- SHA-256: `cda8ee66c2bcac7c8a3cded01c8cf42b48686a229f6659f4f09700229fad81f7`.
