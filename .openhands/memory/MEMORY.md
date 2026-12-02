@@ -1,0 +1,54 @@
+# SezBots - project memory
+
+## What this repo is
+Android Firefox + Violentmonkey userscript for agar.io, ported from `Ni.zip`'s
+ScarzBots Chrome MV3 extension. Main deliverable: `SezBots.user.js` (single
+file, `@grant none`, `@inject-into page`, `@run-at document-start`). `Ni.zip`
+is the original reference.
+
+## Ni.zip contents
+- `Ext/manifest.json`: MV3 "ScarzBots 2.1.0"; content bridge + MAIN-world
+  `inject-delta.js` + `scarzbots.js`.
+- `Ext/content.js`: window.postMessage bridge to the service worker fetch.
+- `Ext/js/back.js`: service worker; allowlist `deltav4.gitlab.io`,
+  `pastebin.com`.
+- `Ext/js/inject-delta.js`: Delta v9.1 loader; origin-spoofs and
+  `document.write`s remote HTML; `initRecovery()` executes pastebin code with
+  `new Function` (RCE).
+- `Ext/js/scarzbots.js`: self-contained agar.io multi-bot (WebSocket protocol,
+  150 bots, AI/follow/VShield, shadow-DOM panel). Does not depend on Delta.
+- Delta loader dropped for the port: Chrome-only and unsafe remote code. The
+  bot works directly with agar.io's own client.
+
+## Port / changes
+- Single userscript, no `chrome.*`, no `GM_xmlhttpRequest`.
+- WebSocket constructor wrapper + `addEventListener` fallback so the 241
+  handshake is caught before the first send; runs in page context.
+- Captures player name from spawn opcode 0 and player cell IDs from incoming
+  opcode 32; `scan()` uses IDs first, name second.
+- EMG mode: bots rush to player, sidestep bigger players, avoid viruses only
+  when `maxCell^2/100 >= 132`, no food pickup. If a bot is bigger than the
+  player, it holds at a standoff so it cannot eat the player.
+- Normal AI/follow: opportunistic food only when the nearest pellet is within
+  `max(60, size*1.1)` and roughly in front; no food detour while fleeing/EMG.
+- Mobile UI: shadow-DOM panel, touch-friendly buttons, EMG/SPLIT/FEED, media
+  query <=560px, touch/pointer tracking. Settings include an EMG keybind.
+- Branding/storage: SezBots, `sez-*` keys.
+- Performance: adaptive 50/150 bots, 50/40 ms move loop, 1.5/1 s pellet cache,
+  squared-distance scan, reused tick objects, throttled mobile mouse tracker.
+
+## Verification
+- `node --check SezBots.user.js`
+- `node tests/sezbot_logic.test.js` (14 checks)
+- `node tests/sezbot_ws.test.js` (handshake/spawn/ID/key rotation/move)
+- Browser UI smoke test via `?seztest=1` on a local page: PASS.
+
+## Gotchas
+- `@grant none` + `@inject-into page` is required for the WebSocket hook on
+  Firefox Android; if Violentmonkey sandboxes the script, the page WebSocket
+  is not hooked.
+- Keep the player name different from the bot name; cell-ID capture is the
+  fallback.
+- `SERVER_RE` expects `wss://host/path/id` (no port). Update it if agar.io
+  changes URL shape.
+- Cross-realm ArrayBuffer checks use the `isArrayBuffer` helper.
