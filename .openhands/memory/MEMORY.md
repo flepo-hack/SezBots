@@ -62,10 +62,12 @@ is the original reference.
 - Monetization: 5 starter bot credits + 30-min pass, quiz (`questions.json`,
   364 questions) adds credits/pass; analytics/config worker
   `party-companion-worker.amathing.workers.dev`.
-- Patched `SezBots.apk`: unlimited credits/pass, no quiz/analytics/update,
-  dodge+respawn defaults on, stronger dodge, auto-feed target (<=140 px,
-  max cell >=35, every 250 ms), branding SezBots, versionName 6.0.0.
+- Patched `SezBots.apk`: package `com.sezbots.app`, label SezBots, unlimited
+  credits/pass, no quiz/analytics/update, dodge+respawn defaults on, stronger
+  dodge, auto-feed target (<=140 px, max cell >=35, every 250 ms), max 45 saved
+  bots with one-at-a-time auto-refill, floating SEZ overlay (EMG/disconnect/
+  target name) via `classes2.dex` + SYSTEM_ALERT_WINDOW, versionName 6.0.0.
 - Built by patching smali -> assemble classes.dex -> replace in original zip
   -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
   apktool resource rebuild fails with the old Debian framework; avoid it.
-- SHA-256: `a3417835b7e65765bb16715e690ce2547373241cf1af78e3a2d9a42111ed5142`.
+- SHA-256: `d6041feca415041c8112eee75bcc23f3f31c7fad12ab2c83b7554383ce50a147`.

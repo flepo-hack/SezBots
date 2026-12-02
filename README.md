@@ -84,6 +84,8 @@ androguard-työkaluilla.
 
 ### Mitä muutettiin
 
+- **Paketti on nyt `com.sezbots.app`** ja launcher-label on **SezBots**.
+  Sovellus voidaan asentaa alkuperäisen Party Companionin rinnalle.
 - Quiz, bot-creditit ja connect pass poistettu käytöstä:
   `UnlockManager.currentState()` palauttaa 9999 bot-credit ja vuoden connect
   passin. Quiz-dialogia ei enää tarvita.
@@ -95,35 +97,43 @@ androguard-työkaluilla.
 - Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
-- Brändäys: launcher-label "SezBots Bot App", UI ja notifikaatiot "SezBots",
-  versionName 6.0.0.
+- **Max 45 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
+  tallennettuja botteja on enintään 45. Kun botteja on 1–44, auto-refill luo
+  yhden uuden botin kerrallaan, jotta luonti ei lagaa.
+- **SEZ-overlay:** pieni kelluva SEZ-nappi avaa pienen valikon, jossa on
+  EMG mode, Disconnect, target-nimen syöttö ja Set name. Overlay vaatii
+  "Display over other apps" -oikeuden; sovellus avaa overlay-asetukset
+  ensimmäisellä kerralla.
+- Brändäys: UI ja notifikaatiot "SezBots", versionName 6.0.0.
 - Allekirjoitettu paikallisella avaimella (v2/v3). Ei Play Store -julkaisu.
 
 ### Asennus
 
-1. Poista alkuperäinen Party Companion, jos se on asennettu. Allekirjoitus on
-   eri, joten päivitys alkuperäisen päälle ei onnistu.
+1. Poista vanha `com.partybot.app`-versio vain, jos haluat pitää vain yhden
+   sovelluksen. Uusi paketti on eri, joten se ei päivity vanhan päälle.
 2. Asenna `SezBots.apk`.
-3. Salli ilmoitukset ja poista akun optimointi, jotta foreground service pysyy
-   käynnissä.
-4. Avaa SezBots, luo botit ("Add 5 Bots" toimii rajattomasti), syötä
+3. Salli ilmoitukset, poista akun optimointi ja salli **Display over other
+   apps** (Näytä muiden sovellusten päällä), jotta SEZ-overlay toimii.
+4. Avaa SezBots, luo botit ("Add Bots" toimii rajattomasti), syötä
    party-koodi ja target-nimi ja paina "Connect & Track Bots".
 5. Pidä target-nimi eri kuin botin nimi. Botti seuraa targetia ja syöttää
    massaa, kun se on tarpeeksi lähellä.
+6. Pelin aikana paina kelluvaa **SEZ**-nappia: EMG mode, Disconnect ja
+   target-nimi ovat siinä.
 
 ### Rajoitukset
 
-- Paketti on edelleen `com.partybot.app`, jotta sisäiset viittaukset toimivat.
 - Palvelin voi rate-limittaa guest-bottien luontia; yhden botin luonti kestää
-  muutaman sekunnin.
+  muutaman sekunnin. Auto-refill luo siksi vain yhden kerrallaan.
 - Mobiiliprotokolla ja client-versio (26.6.0 / 530) voivat vanhentua. Jos
   palvelin hylkii botteja, tarvitaan uusi client-versio.
+- Overlay vaatii erillisen käyttöoikeuden; ilman sitä SEZ-nappi ei näy.
 - Käytä omalla vastuullasi.
 
 ### SHA-256
 
 ```text
-a3417835b7e65765bb16715e690ce2547373241cf1af78e3a2d9a42111ed5142  SezBots.apk
+d6041feca415041c8112eee75bcc23f3f31c7fad12ab2c83b7554383ce50a147  SezBots.apk
 ```
 
 ## Testit
