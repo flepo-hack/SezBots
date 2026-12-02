@@ -7,10 +7,12 @@ brändätty SezBotsiksi ja laajennettu **EMG-tilalla**.
 ## Tiedostot
 
 - `SezBots.user.js` — koko botti yhdessä tiedostossa.
+- `SezBots.apk` — patkattu Android-sovellus (guest-bots.apk:sta).
 - `tests/sezbot_logic.test.js` — liikkumis- ja tilalogiikan testit.
 - `tests/sezbot_ws.test.js` — WebSocket-handshaken, spawn-nimen, solun ID:n,
   avainten rotaation ja move-paketin testi.
 - `Ni.zip` — alkuperäinen Chrome-laajennus, mukana vain referenssinä.
+- `guest-bots.apk` — alkuperäinen Party Companion 1.0.3 -APK, referenssinä.
 
 ## Asennus: Android Firefox + Violentmonkey
 
@@ -71,6 +73,58 @@ sinun luo:
 - Mobiililla ohitetaan raskas `window`-kameraskannaus; oikean clientin
   move-target on ensisijainen.
 - UI päivittyy 2 kertaa sekunnissa ja mouse-target 10 kertaa sekunnissa.
+
+## SezBots.apk (Android)
+
+`SezBots.apk` on `guest-bots.apk`-sovelluksesta (Party Companion 1.0.3)
+patkattu Android-versio. Se puhuu suoraan agar.io:n mobiiliprotokollaa
+(`mobile-live-v26.agario.miniclippt.com:9000`) ja sopii erityisesti
+party-modeen. APK on purettu ja muokattu jadx-, apktool- ja
+androguard-työkaluilla.
+
+### Mitä muutettiin
+
+- Quiz, bot-creditit ja connect pass poistettu käytöstä:
+  `UnlockManager.currentState()` palauttaa 9999 bot-credit ja vuoden connect
+  passin. Quiz-dialogia ei enää tarvita.
+- Analytics ja worker-config poistettu: `AnalyticsReporter.track()` ja
+  `UnlockManager.syncOnStartup()` eivät tee verkko-kutsuja.
+- Pakotettu päivitysdialogi poistettu (`isUpdateRequired()` palauttaa false).
+- Dodge ja respawn-if-far ovat oletuksena päällä.
+- Dodgea parannettu: herkempi kokoraja, isompi väistösäde ja painotus.
+- Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
+  on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
+  feed-paketin targetille.
+- Brändäys: launcher-label "SezBots Bot App", UI ja notifikaatiot "SezBots",
+  versionName 6.0.0.
+- Allekirjoitettu paikallisella avaimella (v2/v3). Ei Play Store -julkaisu.
+
+### Asennus
+
+1. Poista alkuperäinen Party Companion, jos se on asennettu. Allekirjoitus on
+   eri, joten päivitys alkuperäisen päälle ei onnistu.
+2. Asenna `SezBots.apk`.
+3. Salli ilmoitukset ja poista akun optimointi, jotta foreground service pysyy
+   käynnissä.
+4. Avaa SezBots, luo botit ("Add 5 Bots" toimii rajattomasti), syötä
+   party-koodi ja target-nimi ja paina "Connect & Track Bots".
+5. Pidä target-nimi eri kuin botin nimi. Botti seuraa targetia ja syöttää
+   massaa, kun se on tarpeeksi lähellä.
+
+### Rajoitukset
+
+- Paketti on edelleen `com.partybot.app`, jotta sisäiset viittaukset toimivat.
+- Palvelin voi rate-limittaa guest-bottien luontia; yhden botin luonti kestää
+  muutaman sekunnin.
+- Mobiiliprotokolla ja client-versio (26.6.0 / 530) voivat vanhentua. Jos
+  palvelin hylkii botteja, tarvitaan uusi client-versio.
+- Käytä omalla vastuullasi.
+
+### SHA-256
+
+```text
+a3417835b7e65765bb16715e690ce2547373241cf1af78e3a2d9a42111ed5142  SezBots.apk
+```
 
 ## Testit
 

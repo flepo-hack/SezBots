@@ -52,3 +52,20 @@ is the original reference.
 - `SERVER_RE` expects `wss://host/path/id` (no port). Update it if agar.io
   changes URL shape.
 - Cross-realm ArrayBuffer checks use the `isArrayBuffer` helper.
+
+## SezBots.apk (Android)
+- `guest-bots.apk` = Party Companion 1.0.3 (`com.partybot.app`), an agar.io
+  mobile bot client using `mobile-live-v26.agario.miniclippt.com:9000`,
+  client 26.6.0 / protocol 530 / build 942 / platform 3.
+- `NioBotEngine` guest-logins, saves tokens, joins a party code, follows a
+  target name, optionally dodges bigger cells. Original has no feed/split.
+- Monetization: 5 starter bot credits + 30-min pass, quiz (`questions.json`,
+  364 questions) adds credits/pass; analytics/config worker
+  `party-companion-worker.amathing.workers.dev`.
+- Patched `SezBots.apk`: unlimited credits/pass, no quiz/analytics/update,
+  dodge+respawn defaults on, stronger dodge, auto-feed target (<=140 px,
+  max cell >=35, every 250 ms), branding SezBots, versionName 6.0.0.
+- Built by patching smali -> assemble classes.dex -> replace in original zip
+  -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
+  apktool resource rebuild fails with the old Debian framework; avoid it.
+- SHA-256: `a3417835b7e65765bb16715e690ce2547373241cf1af78e3a2d9a42111ed5142`.
