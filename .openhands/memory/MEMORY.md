@@ -86,7 +86,8 @@ is the original reference.
   always sends buildActivateBoost on each guest BotSession. BotSession.massCells
   stores type-2 ejected mass; pickEatTarget() diverts to nearest edible mass
   within 400 units, but only if no >1.04x threat is within 250 units.
-  Creation runs 5 bots per batch, then 0.5-0.9 s; cap 80; refill also 5.
+  Creation bursts 5 bots (sleep only every 5th), cap 80; refill also 5.
+  v15 fixed a verifier crash in pickEatTarget by keeping float register types.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a

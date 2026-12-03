@@ -190,7 +190,7 @@ def main():
         eat = next((m for m in session.get_methods() if m.get_name() == "pickEatTarget"), None) if session else None
         eat_ops = [ins.get_output() for ins in eat.get_instructions()] if eat else []
         check("engine eat threat-aware", any("1065688760" in o for o in eat_ops)
-              and any("1198793728" in o for o in eat_ops))
+              and any("1132068864" in o for o in eat_ops))
         ingest = next((m for m in session.get_methods() if m.get_name() == "ingestWorld"), None) if session else None
         ingest_ops = [ins.get_output() for ins in ingest.get_instructions()] if ingest else []
         check("engine mass type 2 parsed", any("massCells" in o for o in ingest_ops))
