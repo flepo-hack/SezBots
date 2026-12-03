@@ -93,7 +93,10 @@ androguard-työkaluilla.
   `UnlockManager.syncOnStartup()` eivät tee verkko-kutsuja.
 - Pakotettu päivitysdialogi poistettu (`isUpdateRequired()` palauttaa false).
 - Dodge ja respawn-if-far ovat oletuksena päällä.
-- Dodgea parannettu: herkempi kokoraja, isompi väistösäde ja painotus.
+- Dodgea parannettu: 1.04× kokoraja, 320 px väistösäde, 2.8× soluun
+  suhteutettu lisäsäde, voimakkaampi lähiväistö ja 2.0× sivuttaisväistö.
+  Kun solun koko on yli 133, botti väistää myös viruskokoisia (90–110)
+  soluja.
 - Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
@@ -101,19 +104,36 @@ androguard-työkaluilla.
   tallennettuja botteja on enintään 45. Kun botteja on 1–44 **ja botti on
   aktiivinen**, auto-refill luo yhden uuden botin kerrallaan, jotta luonti ei
   lagaa. Ennen connectia poolia ei täytetä turhaan.
-- **SEZ-overlay:** pieni kelluva SEZ-nappi avaa pienen valikon, jossa on
-  EMG mode, Disconnect, target-nimen syöttö ja Set name. Valikko käyttää
-  `PopupWindow`-toteutusta ja jokainen virhe näytetään Toastina, joten
-  sovellus ei kaadu. Overlay vaatii "Display over other apps" -oikeuden;
-  sovellus avaa overlay-asetukset ensimmäisellä kerralla.
+- **SEZ-overlay:** kelluva SEZ-nappi on **raahattava** mihin tahansa. Valikko
+  on tumma, läpinäkymätön ja myös **raahattava** otsikkoriviltä. Siinä on
+  Party code- ja Target name -kentät (viimeiset 10 ehdotetaan), Connect,
+  Disconnect, Add bots, EMG ON/OFF ja Close. Valikko aukeaa ylös ja sisältö on
+  ScrollViewissä, jotta näppäimistö ei peitä kenttiä. Jokainen virhe näytetään
+  Toastina, joten sovellus ei kaadu. Overlay vaatii "Display over other apps"
+  -oikeuden; sovellus avaa overlay-asetukset ensimmäisellä kerralla.
 - **SEZ-napin `NoSuchFieldError` korjattu:** overlay viittasi vahingossa
   `BotForegroundService.INSTANCE`-kenttään, mutta oikea kenttä on
   `BotForegroundService.Companion`. Nyt SEZ-valikko avautuu oikeasti.
-- **Vanhat nimet muistetaan:** overlay tallentaa viimeiset 10 target-nimeä ja
-  ehdottaa niitä AutoComplete-kentässä. Myös botit, party-koodi, target ja
-  EMG-tila säilyvät `bots_pool.json`-tiedostossa uudelleenkäynnistysten yli.
+- **Vanhat syötteet muistetaan:** overlay tallentaa viimeiset 10 target-nimeä
+  ja party-koodia ja ehdottaa niitä AutoComplete-kentissä. Myös botit,
+  party-koodi, target ja EMG-tila säilyvät `bots_pool.json`-tiedostossa
+  uudelleenkäynnistysten yli.
 - Brändäys: UI ja notifikaatiot "SezBots", versionName 6.0.0.
 - Allekirjoitettu paikallisella avaimella (v2/v3). Ei Play Store -julkaisu.
+
+### Miten botit luodaan ja yhteys muodostetaan
+
+1. **Guest-token:** `createGuestBotsAsync()` pyytää lobbylta guest-tokenin
+   yksi kerrallaan, tallentaa `SavedBotRecord`-tietueen (token, device-id,
+   nickname) `bots_pool.json`-tiedostoon ja rajaa poolin 45 bottiin.
+2. **Lobby-yhteys:** `connectAndTrackAll(party, target)` avaa jokaiselle
+   botille socketin lobbyyn, liittyy partyyn ja siirtyy arena-palvelimelle.
+3. **Arena:** botti spawnaa, lukee world-paketteja, seuraa target-nimeä ja
+   lähettää move-paketteja. `computeSteering` yhdistää target-vektorin ja
+   väistövektorin; dodge on päällä EMG-tilassa.
+4. **Auto-feed:** kun botti on tarpeeksi lähellä targetia ja tarpeeksi iso,
+   se lähettää feed-paketin targetille.
+5. **Foreground service** pitää yhteydet elossa ja näyttää ilmoituksen.
 
 ### Asennus
 
@@ -132,8 +152,10 @@ androguard-työkaluilla.
    party-koodi ja target-nimi ja paina "Connect & Track Bots".
 5. Pidä target-nimi eri kuin botin nimi. Botti seuraa targetia ja syöttää
    massaa, kun se on tarpeeksi lähellä.
-6. Pelin aikana paina kelluvaa **SEZ**-nappia: EMG mode, Disconnect ja
-   target-nimi ovat siinä.
+6. Pelin aikana **raahaa SEZ-nappi** haluamaasi kohtaan ja napauta sitä.
+   Valikossa on party-koodi, target-nimi, Connect, Disconnect, Add bots,
+   EMG ON/OFF ja Close. Valikkoa voi raahata otsikkoriviltä ja se on
+   läpinäkymätön, joten peli ei näy sen läpi.
 
 ### Rajoitukset
 
@@ -147,7 +169,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-70d403ee20bbaaae77a8377b37e8d85cc0b795f9c330ca038e5ee0bf099359f8  SezBots.apk
+207542f6c0d4476a90422e226434931774cea8eea258b51d6d590d1b5a428b30  SezBots.apk
 ```
 
 ## Testit

@@ -49,8 +49,10 @@ def main():
         check("overlay referenced from classes.dex", b"Lcom/sezbots/app/SezOverlay;" in dex1)
         check("new package in dex", b"com/sezbots/app" in dex1)
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
-        check("overlay no longer uses INSTANCE", b"INSTANCE" not in dex2)
-        check("overlay has Companion field", b"Companion" in dex2)
+        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add bots",
+                     "EMG ON", "menu_x", "recent_codes", "createGuestBotsAsync",
+                     "connectAndTrackAll"):
+            check(f"overlay contains {text}", text.encode() in dex2)
 
     try:
         import logging
@@ -60,19 +62,26 @@ def main():
         d2 = DEX(dex2)
         sez = None
         companion_ref = False
+        instance_ref = False
         for c in d2.get_classes():
             if c.get_name() == "Lcom/sezbots/app/SezOverlay;":
                 sez = c
             if "SezOverlay" in c.get_name():
                 for m in c.get_methods():
                     for ins in m.get_instructions():
-                        if "BotForegroundService;->Companion" in ins.get_output():
+                        out = ins.get_output()
+                        if "BotForegroundService;->Companion" in out:
                             companion_ref = True
+                        if "BotForegroundService;->INSTANCE" in out:
+                            instance_ref = True
         methods = {m.get_name() for m in sez.get_methods()} if sez else set()
         check("overlay class present", sez is not None)
-        check("overlay showPopup", "showPopup" in methods)
-        check("overlay recentNames", "recentNames" in methods)
+        check("overlay showMenu", "showMenu" in methods)
+        check("overlay attach", "attach" in methods)
+        check("overlay recent", "recent" in methods)
+        check("overlay saveRecent", "saveRecent" in methods)
         check("overlay uses BotForegroundService.Companion", companion_ref)
+        check("overlay avoids BotForegroundService.INSTANCE", not instance_ref)
 
         d1 = DEX(dex1)
         engine = next(
@@ -82,6 +91,23 @@ def main():
         emethods = {m.get_name() for m in engine.get_methods()} if engine else set()
         check("engine maybeRefill", "maybeRefill" in emethods)
         check("engine isAnyActive", "isAnyActive" in emethods)
+        session = next(
+            (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/NioBotEngine$BotSession;"),
+            None,
+        )
+        steering = next(
+            (m for m in session.get_methods() if m.get_name() == "computeSteering"),
+            None,
+        ) if session else None
+        ops = [ins.get_output() for ins in steering.get_instructions()] if steering else []
+
+        def has_literal(bits):
+            return any(str(bits) in o for o in ops)
+
+        check("dodge virus size 90", has_literal(1119092736))     # 0x42b40000
+        check("dodge virus threshold 133", has_literal(1124401152))  # 0x43050000
+        check("dodge range 320", has_literal(4644337115725824000))   # 0x4074000000000000
+        check("dodge threshold 1.04", has_literal(1065688760))    # 0x3f851eb8
     except ImportError:
         print("SKIP androguard")
 
