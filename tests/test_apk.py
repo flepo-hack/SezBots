@@ -108,6 +108,11 @@ def main():
         check("engine re-activates owned boost",
               any("getMassBoost24hOwned" in o for o in boost_ops)
               and any("getMassBoost24hUntilSec" in o for o in boost_ops))
+        boost_method = next((m for m in engine.get_methods()
+                             if m.get_name() == "buyMassBoost24hForEligible"), None)
+        boost_code = boost_method.get_code() if boost_method else None
+        check("engine mass boost has spare wide registers",
+              boost_code is not None and boost_code.get_registers_size() >= 10)
         check("engine fixed create pool",
               any("newFixedThreadPool" in ins.get_output()
                   for m in engine.get_methods() for ins in m.get_instructions()))
