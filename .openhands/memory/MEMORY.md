@@ -83,8 +83,10 @@ is the original reference.
   maybeRefill also calls buyMassBoost24hForEligible() every 30 s via
   lastMassBoostCheckMs. Mass boost is forced always-on/max: no coin/purchase
   logic; getters forced (SavedBotRecord AND UserProfile), flushPendingBuy
-  always sends buildActivateBoost. BotSession.massCells stores type-2 ejected
-  mass; pickEatTarget() diverts to nearest edible mass within 400 units.
+  always sends buildActivateBoost on each guest BotSession. BotSession.massCells
+  stores type-2 ejected mass; pickEatTarget() diverts to nearest edible mass
+  within 400 units, but only if no >1.04x threat is within 250 units.
+  Creation runs 5 bots per batch, then 0.5-0.9 s; cap 80; refill also 5.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
