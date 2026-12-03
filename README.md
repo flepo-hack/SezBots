@@ -108,15 +108,13 @@ androguard-työkaluilla.
   kiinteä **0.5–0.9 s per botti** eikä hidastu bot-määrän kasvaessa; 80 bottia
   valmistuu noin **40–70 sekunnissa** (rate limit voi lisätä 15 s cooldownin).
   Auto-refill luo yhden botin kerrallaan vain idle-tilassa ja tarkistaa 80:n rajan.
-- **Mass Boost 3x 24h automaattisesti:** `buyMassBoost24hForEligible()`
-  asettaa oston jonoon Connectissa, Add 80:ssä ja SEZ-valikon avauksessa.
-  Se ei enää pakota lobby-yhteyttä, jotta bottien liittyminen ei rikkoudu.
-  Boost aktivoituu, kun botti on yhteydessä ja serveri vahvistaa sen. Se
-  ostetaan jos kolikoita on ≥990, ja omistettu mutta vanhentunut boost
-  aktivoidaan uudelleen. `maybeRefill()` tekee automaattisen tarkistuksen
-  30 s välein, joten boost palaa päälle myös myöhemmin. Overlay näyttää
-  `MASS BOOST: AUTO (3x)`. Clientissä ei ole korkeampaa boost-tieria kuin
-  3x 24h, joten sitä ei voi "upgradeta" suuremmaksi.
+- **Mass Boost 3x 24h aina päällä ja maksimissa:** osto- ja kolikkologiikka
+  on poistettu. `SavedBotRecord` näyttää jokaiselle botille `owned=1` ja
+  `until=Long.MAX_VALUE`, joten UI näyttää boostin aina aktiivisena.
+  `flushPendingBuy()` lähettää aina `buildActivateBoost("mass_boost_3x_24h")`
+  eikä enää koskaan `buildSoftPurchase`-pyyntöä. `maybeRefill()` tarkistaa
+  tilanteen 30 s välein. Overlay näyttää `MASS BOOST: AUTO (3x)`.
+  Clientissä ei ole korkeampaa boost-tieria kuin 3x 24h.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
   pois. EMG on oletuksena päällä.
@@ -183,9 +181,8 @@ androguard-työkaluilla.
 - Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti on yksi
   jono; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
   Auto-refill luo yhden botin kerrallaan vain idle-tilassa.
-- Mass Boost 3x 24h vaatii joko omistetun boostin tai vähintään 990 kolikkoa.
-  Jos botilla ei ole kumpaakaan, serveri ei anna boostia. Sovellus näyttää
-  boostin aktiivisena vasta, kun serveri on vahvistanut sen.
+- Mass Boost näytetään ja käsitellään clientissä aina päällä ja maksimissa
+  (3x 24h). Erillistä osto- tai kolikkotarkistusta ei enää ole.
 - Mobiiliprotokolla ja client-versio (26.6.0 / 530) voivat vanhentua. Jos
   palvelin hylkii botteja, tarvitaan uusi client-versio.
 - Overlay vaatii erillisen käyttöoikeuden; ilman sitä SEZ-nappi ei näy.
@@ -194,7 +191,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-2b580b6e98801d3d14b54b468f9e3ed8b4104a19129f24d077c5649bafa56207  SezBots.apk
+cc3e5ba3db52e8a1684d6999c2e152fbb386c230df909e8746dbabf48a331ab1  SezBots.apk
 ```
 
 ## Testit

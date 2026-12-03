@@ -81,7 +81,8 @@ is the original reference.
   creation rate-limits and bots never appear). Add 80 calls createGuestBotsAsync(80).
   Creation delay is fixed 0.5-0.9 s per bot (no count-based slowdown).
   maybeRefill also calls buyMassBoost24hForEligible() every 30 s via
-  lastMassBoostCheckMs. Only 3x 24h boost exists; no higher tier.
+  lastMassBoostCheckMs. Mass boost is forced always-on/max: no coin/purchase
+  logic; getters forced, flushPendingBuy always sends buildActivateBoost.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a

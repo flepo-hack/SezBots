@@ -107,9 +107,12 @@ def main():
         check("engine auto mass boost on connect",
               any("buyMassBoost24hForEligible" in o for o in method_ops("connectAndTrackAll")))
         boost_ops = method_ops("buyMassBoost24hForEligible")
-        check("engine re-activates owned boost",
-              any("getMassBoost24hOwned" in o for o in boost_ops)
-              and any("getMassBoost24hUntilSec" in o for o in boost_ops))
+        check("engine boost queues all bots",
+              any("setPendingBuyMassBoost" in o for o in boost_ops))
+        check("engine boost no coin gate",
+              not any("canBuyMassBoost24h" in o for o in boost_ops)
+              and not any("getMassBoost24hOwned" in o for o in boost_ops)
+              and not any("getMassBoost24hUntilSec" in o for o in boost_ops))
         boost_method = next((m for m in engine.get_methods()
                              if m.get_name() == "buyMassBoost24hForEligible"), None)
         boost_code = boost_method.get_code() if boost_method else None
@@ -140,6 +143,33 @@ def main():
             (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/NioBotEngine$BotSession;"),
             None,
         )
+        flush = next(
+            (m for m in session.get_methods() if m.get_name() == "flushPendingBuy"),
+            None,
+        ) if session else None
+        flush_ops = [ins.get_output() for ins in flush.get_instructions()] if flush else []
+        check("engine boost always activates",
+              any("buildActivateBoost" in o for o in flush_ops))
+        check("engine boost no purchase",
+              not any("buildSoftPurchase" in o for o in flush_ops)
+              and not any("canBuyMassBoost24h" in o for o in flush_ops))
+        record = next(
+            (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/SavedBotRecord;"),
+            None,
+        )
+
+        def record_ops(name):
+            m = next((m for m in record.get_methods() if m.get_name() == name), None) if record else None
+            return [ins.get_output() for ins in m.get_instructions()] if m else []
+
+        check("engine boost owned forced",
+              any(", 1" in o for o in record_ops("getMassBoost24hOwned")))
+        check("engine boost active forced",
+              any(", 1" in o for o in record_ops("hasMassBoost24h")))
+        check("engine boost until max",
+              any("9223372036854775807" in o for o in record_ops("getMassBoost24hUntilSec")))
+        check("engine boost buy disabled",
+              any(", 0" in o for o in record_ops("canBuyMassBoost24h")))
         steering = next(
             (m for m in session.get_methods() if m.get_name() == "computeSteering"),
             None,
