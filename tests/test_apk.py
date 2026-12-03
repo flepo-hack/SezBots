@@ -135,6 +135,8 @@ def main():
         lambda_ops = method_ops("createGuestBotsAsync$lambda$30")
         check("engine lambda cap 50", any(", 50" in o for o in lambda_ops))
         check("engine spawn delay 1100", any(", 1100" in o for o in lambda_ops))
+        check("engine low-pop delay 900", any(", 900" in o for o in lambda_ops))
+        check("engine low-pop threshold 20", any(", 20" in o for o in refill_ops))
         check("engine no slow 3200 delay", not any(", 3200" in o for o in lambda_ops))
         check("engine mass boost does not force connect",
               not any("requestConnectLobbyOnly" in o for o in boost_ops))

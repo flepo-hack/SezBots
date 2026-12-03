@@ -102,10 +102,11 @@ androguard-työkaluilla.
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
 - **Max 50 bottia, yksi kerrallaan.** `createGuestBotsAsync()` rajaa erän
-  niin, että tallennettuja botteja on enintään 50. Jokaisen botin jälkeen
-  odotetaan **1.1 s**, joten 50 bottia valmistuu noin **55 sekunnissa**
-  (rate limit voi lisätä 15 s cooldownin). Auto-refill luo yhden botin
-  kerrallaan vain idle-tilassa ja kunnioittaa 50:n rajaa.
+  niin, että tallennettuja botteja on enintään 50. Normaalisti jokaisen
+  botin jälkeen odotetaan **1.1 s**. Kun botteja on **20 tai vähemmän**,
+  auto-refill täyttää poolin takaisin 50:een **0.9 s** välein. 50 bottia
+  valmistuu noin **45–55 sekunnissa** (rate limit voi lisätä 15 s
+  cooldownin). Auto-refill kunnioittaa 50:n rajaa.
 - **Mass Boost 3x 24h aina päällä ja maksimissa:** osto- ja kolikkologiikka
   on poistettu. Sekä `SavedBotRecord` että `UserProfile` näyttävät jokaiselle
   botille `owned=1`, `until=Long.MAX_VALUE` ja `secs=Integer.MAX_VALUE`,
@@ -212,7 +213,7 @@ valmiiksi levutetun ja boostatun tokenin. 3x-boostin aktivointipyyntö
 ### SHA-256
 
 ```text
-f34034bc99389224392b5a102d25ce511213b934ab91423d5a4ae6c8018be4e3  SezBots.apk
+5dfc69a18c8e086c12e56094c5aefcf7c6f717848d92d54afedc8a4800511829  SezBots.apk
 ```
 
 ## Testit
