@@ -186,7 +186,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-3ba4312ad22681154ffd7cff747de9353ce7e3c7fc60468fe9e0abdf357cec9d  SezBots.apk
+ce2c28f793945d38c0498ebc45c9a75710fd47e127178e04b0ce0831b40b95ae  SezBots.apk
 ```
 
 ## Testit
