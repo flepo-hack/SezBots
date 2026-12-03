@@ -177,7 +177,7 @@ androguard-työkaluilla.
 
 - Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti on yksi
   jono; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
-  Auto-refill luo 8 bottia kerrallaan.
+  Auto-refill luo yhden botin kerrallaan.
 - Mass Boost 3x 24h vaatii joko omistetun boostin tai vähintään 990 kolikkoa.
   Jos botilla ei ole kumpaakaan, serveri ei anna boostia. Sovellus näyttää
   boostin aktiivisena vasta, kun serveri on vahvistanut sen.
@@ -189,7 +189,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-0f5cce6176e9aa24f1640db63a4b51c7fec2fa5faf33f946098e0f58dd131701  SezBots.apk
+625d01a96827a3a3646831747e53a2c807ddd899ada4da9e4cbd02db439bdb53  SezBots.apk
 ```
 
 ## Testit

@@ -116,7 +116,7 @@ def main():
         check("engine fixed create pool",
               any("newFixedThreadPool" in ins.get_output()
                   for m in engine.get_methods() for ins in m.get_instructions()))
-        check("engine refill batch 8", any(", 8" in o for o in method_ops("maybeRefill")))
+        check("engine refill cap 80", any(", 80" in o for o in method_ops("maybeRefill")))
         check("engine lambda cap 80",
               any(", 80" in o for o in method_ops("createGuestBotsAsync$lambda$30")))
         session = next(
