@@ -125,7 +125,7 @@ def main():
         refill_method = next((m for m in engine.get_methods()
                               if m.get_name() == "maybeRefill"), None)
         check("engine refill cap 80", any(", 80" in o for o in refill_ops))
-        check("engine refill batch 5", any(", 5" in o for o in refill_ops))
+        check("engine refill single bot", any(", 1" in o for o in refill_ops))
         check("engine refill only when idle",
               refill_method is not None and any(
                   i.get_name() == "if-nez" for i in refill_method.get_instructions()))
@@ -134,9 +134,7 @@ def main():
               any("buyMassBoost24hForEligible" in o for o in refill_ops))
         lambda_ops = method_ops("createGuestBotsAsync$lambda$30")
         check("engine lambda cap 80", any(", 80" in o for o in lambda_ops))
-        check("engine lambda batch 5", any(", 5" in o for o in lambda_ops))
-        check("engine fast fixed delay 500", any(", 500" in o for o in lambda_ops))
-        check("engine fast fixed delay 900", any(", 900" in o for o in lambda_ops))
+        check("engine spawn delay 700", any(", 700" in o for o in lambda_ops))
         check("engine no slow 3200 delay", not any(", 3200" in o for o in lambda_ops))
         check("engine mass boost does not force connect",
               not any("requestConnectLobbyOnly" in o for o in boost_ops))
