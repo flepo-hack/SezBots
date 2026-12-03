@@ -461,10 +461,8 @@ public final class SezOverlay {
                                 return Unit.INSTANCE;
                             }
                         };
-                        for (int i = 0; i < 8; i++) {
-                            engine.createGuestBotsAsync(10, onOne, onDone);
-                        }
-                        toast("Luodaan botteja (max 80, rinnakkain)...");
+                        engine.createGuestBotsAsync(80, onOne, onDone);
+                        toast("Luodaan botteja (max 80)...");
                     } catch (Throwable t) {
                         Log.e(TAG, "add bots failed", t);
                         toastError(t);

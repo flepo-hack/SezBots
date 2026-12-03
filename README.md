@@ -102,13 +102,16 @@ androguard-työkaluilla.
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
 - **Max 80 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
-  tallennettuja botteja on enintään 80. **Add 80** käynnistää 8 rinnakkaista
-  luontierää (10 bottia per erä, 6 säiettä), joten botit syntyvät selvästi
-  nopeammin. Auto-refill luo 8 bottia kerrallaan ja tarkistaa 80:n rajan.
+  tallennettuja botteja on enintään 80. **Add 80** luo botit yksi kerrallaan
+  yhdessä jonossa. Rinnakkainen luonti palautettiin varmaksi, koska se osui
+  serverin rate limittiin eivätkä botit tulleet lainkaan. Auto-refill luo
+  8 bottia kerrallaan ja tarkistaa 80:n rajan.
 - **Mass Boost 3x 24h automaattisesti:** `buyMassBoost24hForEligible()`
-  aktivoidaan Connectissa, Add 80:ssä ja SEZ-valikon avauksessa. Se ostaa
-  boostin jos kolikoita on ≥990, ja aktivoi uudelleen jo omistetun mutta
-  vanhentuneen boostin. Overlay näyttää `MASS BOOST: AUTO (3x)`.
+  asettaa oston jonoon Connectissa, Add 80:ssä ja SEZ-valikon avauksessa.
+  Se ei enää pakota lobby-yhteyttä, jotta bottien liittyminen ei rikkoudu.
+  Boost aktivoituu, kun botti on yhteydessä ja serveri vahvistaa sen. Se
+  ostetaan jos kolikoita on ≥990, ja omistettu mutta vanhentunut boost
+  aktivoidaan uudelleen. Overlay näyttää `MASS BOOST: AUTO (3x)`.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
   pois. EMG on oletuksena päällä.
@@ -134,9 +137,8 @@ androguard-työkaluilla.
 ### Miten botit luodaan ja yhteys muodostetaan
 
 1. **Guest-token:** `createGuestBotsAsync()` pyytää lobbylta guest-tokeneita
-   rinnakkain (6 säiettä, 8 erää × 10 bottia), tallentaa `SavedBotRecord`-tietueen
-   (token, device-id, nickname) `bots_pool.json`-tiedostoon ja rajaa poolin
-   80 bottiin.
+   yksi kerrallaan, tallentaa `SavedBotRecord`-tietueen (token, device-id,
+   nickname) `bots_pool.json`-tiedostoon ja rajaa poolin 80 bottiin.
 2. **Mass boost:** `buyMassBoost24hForEligible()` ostaa/aktivoi 3x 24h
    -boostin jokaiselle botille, jolla on kolikoita tai omistettu boost.
 3. **Lobby-yhteys:** `connectAndTrackAll(party, target)` avaa jokaiselle
@@ -173,11 +175,12 @@ androguard-työkaluilla.
 
 ### Rajoitukset
 
-- Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti ajetaan
-  6 säikeellä; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
+- Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti on yksi
+  jono; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
   Auto-refill luo 8 bottia kerrallaan.
 - Mass Boost 3x 24h vaatii joko omistetun boostin tai vähintään 990 kolikkoa.
-  Jos botilla ei ole kumpaakaan, serveri ei anna boostia.
+  Jos botilla ei ole kumpaakaan, serveri ei anna boostia. Sovellus näyttää
+  boostin aktiivisena vasta, kun serveri on vahvistanut sen.
 - Mobiiliprotokolla ja client-versio (26.6.0 / 530) voivat vanhentua. Jos
   palvelin hylkii botteja, tarvitaan uusi client-versio.
 - Overlay vaatii erillisen käyttöoikeuden; ilman sitä SEZ-nappi ei näy.
@@ -186,7 +189,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-ce2c28f793945d38c0498ebc45c9a75710fd47e127178e04b0ce0831b40b95ae  SezBots.apk
+0f5cce6176e9aa24f1640db63a4b51c7fec2fa5faf33f946098e0f58dd131701  SezBots.apk
 ```
 
 ## Testit
@@ -200,7 +203,7 @@ python3 tests/test_apk.py
 
 `test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
 v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
-80-rajalogiikan, rinnakkaisen luonnin, mass boostin, auto-refillin ja overlayn. `jadx` on
+80-rajalogiikan, mass boostin, auto-refillin ja overlayn. `jadx` on
 valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat

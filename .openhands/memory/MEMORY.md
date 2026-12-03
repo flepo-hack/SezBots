@@ -77,8 +77,9 @@ is the original reference.
 - Dodge lives in `NioBotEngine$BotSession.computeSteering`; jadx fails on it,
   use baksmali. Current: 1.04 threshold, 320 range, 2.8 size, virus 98..102
   when max size > 133.
-- Max 80 bots; creation uses a 6-thread fixed pool and Add 80 fires 8x10.
-  Mass boost auto-runs on connect/menu/Add 80; owned expired boosts re-activate.
+- Max 80 bots; creation must stay single-threaded (parallel guest-token
+  creation rate-limits and bots never appear). Add 80 calls createGuestBotsAsync(80).
+  Mass boost only queues pending; never call requestConnectLobbyOnly from it.
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
   wide `move-result-wide v6` clobbered `this`. Fix: `.registers 10`, wide v7/v8.
 - Signing key now committed at `signing/sezbots.keystore` (see
