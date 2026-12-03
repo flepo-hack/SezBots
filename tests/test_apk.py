@@ -49,9 +49,9 @@ def main():
         check("overlay referenced from classes.dex", b"Lcom/sezbots/app/SezOverlay;" in dex1)
         check("new package in dex", b"com/sezbots/app" in dex1)
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
-        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add bots",
+        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 45",
                      "EMG ON", "menu_x", "recent_codes", "createGuestBotsAsync",
-                     "connectAndTrackAll"):
+                     "connectAndTrackAll", "Party: ", "Target: "):
             check(f"overlay contains {text}", text.encode() in dex2)
 
     try:
@@ -80,6 +80,8 @@ def main():
         check("overlay attach", "attach" in methods)
         check("overlay recent", "recent" in methods)
         check("overlay saveRecent", "saveRecent" in methods)
+        check("overlay persistInputs", "persistInputs" in methods)
+        check("overlay summaryText", "summaryText" in methods)
         check("overlay uses BotForegroundService.Companion", companion_ref)
         check("overlay avoids BotForegroundService.INSTANCE", not instance_ref)
 
@@ -104,7 +106,7 @@ def main():
         def has_literal(bits):
             return any(str(bits) in o for o in ops)
 
-        check("dodge virus size 90", has_literal(1119092736))     # 0x42b40000
+        check("dodge virus size 98", has_literal(1120141312))     # 0x42c40000
         check("dodge virus threshold 133", has_literal(1124401152))  # 0x43050000
         check("dodge range 320", has_literal(4644337115725824000))   # 0x4074000000000000
         check("dodge threshold 1.04", has_literal(1065688760))    # 0x3f851eb8

@@ -95,8 +95,9 @@ androguard-työkaluilla.
 - Dodge ja respawn-if-far ovat oletuksena päällä.
 - Dodgea parannettu: 1.04× kokoraja, 320 px väistösäde, 2.8× soluun
   suhteutettu lisäsäde, voimakkaampi lähiväistö ja 2.0× sivuttaisväistö.
-  Kun solun koko on yli 133, botti väistää myös viruskokoisia (90–110)
-  soluja.
+  Kun solun koko on yli 133, botti väistää myös viruskokoisia (98–102)
+  soluja. Jos target jakautuu useaan soluun, botti seuraa yhtä target-solua
+  eikä niiden keskipistettä, jolloin liike ei mene tyhjään kohtaan.
 - Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
@@ -106,11 +107,13 @@ androguard-työkaluilla.
   lagaa. Ennen connectia poolia ei täytetä turhaan.
 - **SEZ-overlay:** kelluva SEZ-nappi on **raahattava** mihin tahansa. Valikko
   on tumma, läpinäkymätön ja myös **raahattava** otsikkoriviltä. Siinä on
-  Party code- ja Target name -kentät (viimeiset 10 ehdotetaan), Connect,
-  Disconnect, Add bots, EMG ON/OFF ja Close. Valikko aukeaa ylös ja sisältö on
-  ScrollViewissä, jotta näppäimistö ei peitä kenttiä. Jokainen virhe näytetään
-  Toastina, joten sovellus ei kaadu. Overlay vaatii "Display over other apps"
-  -oikeuden; sovellus avaa overlay-asetukset ensimmäisellä kerralla.
+  Party code- ja Target name -kentät (viimeiset 10 ehdotetaan), niiden alla
+  live-yhteenveto `Party: ... Target: ...`, Connect, Disconnect, **Add 45**,
+  EMG ON/OFF ja Close. Valikko on 340 dp korkea ScrollView, joten se **skrollaa**
+  ja aukeaa ylös, jotta näppäimistö ei peitä kenttiä. Näppäimistön **Next**
+  siirtää party-kentästä target-kenttään ja **Done** sulkee näppäimistön.
+  Close ja ulkopuolelle napautus **tallentavat** syötetyt arvot, joten nimi ja
+  party eivät unohdu. Jokainen virhe näytetään Toastina.
 - **SEZ-napin `NoSuchFieldError` korjattu:** overlay viittasi vahingossa
   `BotForegroundService.INSTANCE`-kenttään, mutta oikea kenttä on
   `BotForegroundService.Companion`. Nyt SEZ-valikko avautuu oikeasti.
@@ -153,9 +156,9 @@ androguard-työkaluilla.
 5. Pidä target-nimi eri kuin botin nimi. Botti seuraa targetia ja syöttää
    massaa, kun se on tarpeeksi lähellä.
 6. Pelin aikana **raahaa SEZ-nappi** haluamaasi kohtaan ja napauta sitä.
-   Valikossa on party-koodi, target-nimi, Connect, Disconnect, Add bots,
-   EMG ON/OFF ja Close. Valikkoa voi raahata otsikkoriviltä ja se on
-   läpinäkymätön, joten peli ei näy sen läpi.
+   Valikossa on party-koodi, target-nimi, live-yhteenveto, Connect,
+   Disconnect, **Add 45**, EMG ON/OFF ja Close. Valikko skrollaa, sitä voi
+   raahata otsikkoriviltä ja se on läpinäkymätön. Close tallentaa syötteet.
 
 ### Rajoitukset
 
@@ -169,7 +172,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-207542f6c0d4476a90422e226434931774cea8eea258b51d6d590d1b5a428b30  SezBots.apk
+1337d1a5b8b36fc07398eb649158da46025173fa50e06afd124c2007be8cc42e  SezBots.apk
 ```
 
 ## Testit

@@ -10,14 +10,19 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.LinearLayout;
@@ -244,6 +249,52 @@ public final class SezOverlay {
             name.setText(prefs.getLastTarget());
             panel.addView(name, inputLp());
 
+            final TextView summary = text(ui, summaryText(party, name), 11.0f,
+                    Color.rgb(120, 200, 235), false);
+            LinearLayout.LayoutParams summaryLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            summaryLp.bottomMargin = dp(6);
+            panel.addView(summary, summaryLp);
+
+            TextWatcher watcher = new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    summary.setText(summaryText(party, name));
+                }
+            };
+            party.addTextChangedListener(watcher);
+            name.addTextChangedListener(watcher);
+            party.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+            party.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                    if (actionId == EditorInfo.IME_ACTION_NEXT) {
+                        name.requestFocus();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            name.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            name.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                    if (actionId == EditorInfo.IME_ACTION_DONE) {
+                        hideKeyboard(v);
+                        return true;
+                    }
+                    return false;
+                }
+            });
+
             LinearLayout connectRow = new LinearLayout(ui);
             connectRow.setOrientation(LinearLayout.HORIZONTAL);
             TextView connect = button(ui, "Connect", Color.rgb(0, 120, 150));
@@ -272,13 +323,13 @@ public final class SezOverlay {
 
             LinearLayout actionRow = new LinearLayout(ui);
             actionRow.setOrientation(LinearLayout.HORIZONTAL);
-            TextView add = button(ui, "Add bots", Color.rgb(45, 70, 105));
+            TextView add = button(ui, "Add 45", Color.rgb(45, 70, 105));
             TextView close = button(ui, "Close", Color.rgb(55, 65, 80));
             actionRow.addView(add, buttonLp(1.0f));
             actionRow.addView(close, buttonLp(1.0f));
             panel.addView(actionRow);
 
-            final PopupWindow popup = new PopupWindow(scroll, dp(300), dp(450), true);
+            final PopupWindow popup = new PopupWindow(scroll, dp(300), dp(340), true);
             popup.setWindowLayoutType(overlayType());
             popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             popup.setOutsideTouchable(true);
@@ -290,6 +341,7 @@ public final class SezOverlay {
             popup.setOnDismissListener(new PopupWindow.OnDismissListener() {
                 @Override
                 public void onDismiss() {
+                    persistInputs(engine, party, name);
                     if (menuPopup == popup) {
                         menuPopup = null;
                     }
@@ -357,9 +409,7 @@ public final class SezOverlay {
                             toast("Syötä target-nimi");
                             return;
                         }
-                        saveRecent("recent_codes", code);
-                        saveRecent("recent_names", target);
-                        engine.saveLastInputs(code, target);
+                        persistInputs(engine, party, name);
                         engine.connectAndTrackAll(code, target, null);
                         BotForegroundService.Companion.startForegroundIfNeeded(context);
                         toast("Yhdistetään...");
@@ -375,6 +425,7 @@ public final class SezOverlay {
                 @Override
                 public void onClick(View v) {
                     try {
+                        persistInputs(engine, party, name);
                         engine.disconnectAll(null);
                         toast("Disconnected");
                         hideMenu();
@@ -389,7 +440,8 @@ public final class SezOverlay {
                 @Override
                 public void onClick(View v) {
                     try {
-                        engine.createGuestBotsAsync(5,
+                        persistInputs(engine, party, name);
+                        engine.createGuestBotsAsync(45,
                                 new Function0<Unit>() {
                                     @Override
                                     public Unit invoke() {
@@ -402,7 +454,7 @@ public final class SezOverlay {
                                         return Unit.INSTANCE;
                                     }
                                 });
-                        toast("Luodaan 5 bottia...");
+                        toast("Luodaan botteja (max 45)...");
                     } catch (Throwable t) {
                         Log.e(TAG, "add bots failed", t);
                         toastError(t);
@@ -413,6 +465,7 @@ public final class SezOverlay {
             close.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    persistInputs(engine, party, name);
                     hideMenu();
                 }
             });
@@ -452,6 +505,39 @@ public final class SezOverlay {
         } catch (Throwable t) {
             menuPopup = null;
             Log.e(TAG, "hideMenu failed", t);
+        }
+    }
+
+    private void persistInputs(NioBotEngine engine, AutoCompleteTextView party, AutoCompleteTextView name) {
+        try {
+            String code = party.getText().toString().trim().toUpperCase(Locale.ROOT);
+            String target = name.getText().toString().trim();
+            if (code.length() > 0) {
+                saveRecent("recent_codes", code);
+            }
+            if (target.length() > 0) {
+                saveRecent("recent_names", target);
+            }
+            engine.saveLastInputs(code, target);
+        } catch (Throwable t) {
+            Log.e(TAG, "persist inputs failed", t);
+        }
+    }
+
+    private String summaryText(AutoCompleteTextView party, AutoCompleteTextView name) {
+        String code = party.getText().toString().trim().toUpperCase(Locale.ROOT);
+        String target = name.getText().toString().trim();
+        return "Party: " + (code.length() == 0 ? "—" : code)
+                + "    Target: " + (target.length() == 0 ? "—" : target);
+    }
+
+    private void hideKeyboard(View view) {
+        try {
+            InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            }
+        } catch (Throwable ignored) {
         }
     }
 

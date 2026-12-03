@@ -70,8 +70,9 @@ is the original reference.
   `classes2.dex` + SYSTEM_ALERT_WINDOW, versionName 6.0.0.
 - Overlay must use `BotForegroundService.Companion`, not `.INSTANCE`
   (Kotlin companion field); `.INSTANCE` caused `NoSuchFieldError`.
-- Overlay v5 is draggable (button + panel), opaque, has party+target inputs,
-  Connect/Disconnect/Add bots/EMG/Close, recent values. Source in
+- Overlay v6 is draggable (button + panel), opaque, scrolls (340 dp), has
+  party+target inputs, live summary, IME Next/Done, persists on Close,
+  Connect/Disconnect/Add 45/EMG/Close, recent values. Source in
   `android/src/com/sezbots/app/SezOverlay.java`.
 - Dodge lives in `NioBotEngine$BotSession.computeSteering`; jadx fails on it,
   use baksmali. Current: 1.04 threshold, 320 range, 2.8 size, virus 90..110
@@ -81,4 +82,4 @@ is the original reference.
 - Built by patching smali -> assemble classes.dex -> replace in original zip
   -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
   apktool resource rebuild fails with the old Debian framework; avoid it.
-- SHA-256: `207542f6c0d4476a90422e226434931774cea8eea258b51d6d590d1b5a428b30`.
+- SHA-256: `1337d1a5b8b36fc07398eb649158da46025173fa50e06afd124c2007be8cc42e`.
