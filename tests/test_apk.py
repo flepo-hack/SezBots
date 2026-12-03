@@ -52,7 +52,8 @@ def main():
         for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 80",
                      "EMG RUSH", "Dodge + respawn + rush", "MASS BOOST: AUTO (3x)",
                      "Luonti on jo käynnissä...", "Valmis: ", "menu_x", "recent_codes",
-                     "createGuestBotsAsync", "connectAndTrackAll", "Party: ", "Target: "):
+                     "createGuestBotsAsync", "connectAndTrackAll",
+                     "Party: ", "Target: "):
             check(f"overlay contains {text}", text.encode() in dex2)
 
     try:
@@ -92,6 +93,7 @@ def main():
             None,
         )
         emethods = {m.get_name() for m in engine.get_methods()} if engine else set()
+        check("engine periodic boost field", b"lastMassBoostCheckMs" in dex1)
         check("engine maybeRefill", "maybeRefill" in emethods)
         check("engine isAnyActive", "isAnyActive" in emethods)
         check("engine mass boost method", "buyMassBoost24hForEligible" in emethods)
@@ -124,13 +126,14 @@ def main():
         check("engine refill only when idle",
               refill_method is not None and any(
                   i.get_name() == "if-nez" for i in refill_method.get_instructions()))
+        check("engine periodic mass boost 30s", any(", 30000" in o for o in refill_ops))
+        check("engine periodic mass boost call",
+              any("buyMassBoost24hForEligible" in o for o in refill_ops))
         lambda_ops = method_ops("createGuestBotsAsync$lambda$30")
         check("engine lambda cap 80", any(", 80" in o for o in lambda_ops))
-        check("engine adaptive thresholds 20/50",
-              any(", 20" in o for o in lambda_ops) and any(", 50" in o for o in lambda_ops))
-        check("engine adaptive fast delay 900", any(", 900" in o for o in lambda_ops))
-        check("engine adaptive mid delay 1800", any(", 1800" in o for o in lambda_ops))
-        check("engine adaptive slow delay 3200", any(", 3200" in o for o in lambda_ops))
+        check("engine fast fixed delay 500", any(", 500" in o for o in lambda_ops))
+        check("engine fast fixed delay 900", any(", 900" in o for o in lambda_ops))
+        check("engine no slow 3200 delay", not any(", 3200" in o for o in lambda_ops))
         check("engine mass boost does not force connect",
               not any("requestConnectLobbyOnly" in o for o in boost_ops))
         session = next(

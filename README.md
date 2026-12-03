@@ -104,14 +104,19 @@ androguard-työkaluilla.
 - **Max 80 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
   tallennettuja botteja on enintään 80. **Add 80** luo botit yksi kerrallaan
   yhdessä jonossa. Rinnakkainen luonti palautettiin varmaksi, koska se osui
-  serverin rate limittiin eivätkä botit tulleet lainkaan. Auto-refill luo
-  yhden botin kerrallaan vain idle-tilassa ja tarkistaa 80:n rajan.
+  serverin rate limittiin eivätkä botit tulleet lainkaan. Luontiviive on
+  kiinteä **0.5–0.9 s per botti** eikä hidastu bot-määrän kasvaessa; 80 bottia
+  valmistuu noin **40–70 sekunnissa** (rate limit voi lisätä 15 s cooldownin).
+  Auto-refill luo yhden botin kerrallaan vain idle-tilassa ja tarkistaa 80:n rajan.
 - **Mass Boost 3x 24h automaattisesti:** `buyMassBoost24hForEligible()`
   asettaa oston jonoon Connectissa, Add 80:ssä ja SEZ-valikon avauksessa.
   Se ei enää pakota lobby-yhteyttä, jotta bottien liittyminen ei rikkoudu.
   Boost aktivoituu, kun botti on yhteydessä ja serveri vahvistaa sen. Se
   ostetaan jos kolikoita on ≥990, ja omistettu mutta vanhentunut boost
-  aktivoidaan uudelleen. Overlay näyttää `MASS BOOST: AUTO (3x)`.
+  aktivoidaan uudelleen. `maybeRefill()` tekee automaattisen tarkistuksen
+  30 s välein, joten boost palaa päälle myös myöhemmin. Overlay näyttää
+  `MASS BOOST: AUTO (3x)`. Clientissä ei ole korkeampaa boost-tieria kuin
+  3x 24h, joten sitä ei voi "upgradeta" suuremmaksi.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
   pois. EMG on oletuksena päällä.
@@ -189,7 +194,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-ff1c9a934cefff93bf659a43c54552662b1df22599a06017240fe6b4cac57889  SezBots.apk
+2b580b6e98801d3d14b54b468f9e3ed8b4104a19129f24d077c5649bafa56207  SezBots.apk
 ```
 
 ## Testit
@@ -203,7 +208,7 @@ python3 tests/test_apk.py
 
 `test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
 v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
-80-rajalogiikan, adaptiivisen luontiviiveen, mass boostin, auto-refillin ja overlayn. `jadx` on
+80-rajalogiikan, nopean kiinteän luontiviiveen, mass boostin, auto-refillin ja overlayn. `jadx` on
 valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat

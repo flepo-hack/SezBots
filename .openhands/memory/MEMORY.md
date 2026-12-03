@@ -79,7 +79,9 @@ is the original reference.
   when max size > 133.
 - Max 80 bots; creation must stay single-threaded (parallel guest-token
   creation rate-limits and bots never appear). Add 80 calls createGuestBotsAsync(80).
-  Creation delay adapts: <20 bots 0.9-1.3 s, 20-49 1.8-2.4 s, 50+ 3.2-3.8 s.
+  Creation delay is fixed 0.5-0.9 s per bot (no count-based slowdown).
+  maybeRefill also calls buyMassBoost24hForEligible() every 30 s via
+  lastMassBoostCheckMs. Only 3x 24h boost exists; no higher tier.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
