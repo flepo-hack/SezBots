@@ -12,4 +12,6 @@ public final class NioBotEngine {
     public final void saveLastInputs(String code, String target) {}
     public final boolean isAnyActive() { return false; }
     public final void createGuestBotsAsync(int count, Function0<Unit> onOne, Function3<? super Integer, ? super Integer, ? super String, Unit> onFinished) {}
+
+    public final int buyMassBoost24hForEligible() { return 0; }
 }

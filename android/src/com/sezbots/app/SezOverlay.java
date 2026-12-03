@@ -199,6 +199,11 @@ public final class SezOverlay {
                 toast("SEZ: prefs not ready");
                 return;
             }
+            try {
+                engine.buyMassBoost24hForEligible();
+            } catch (Throwable t) {
+                Log.e(TAG, "auto mass boost failed", t);
+            }
 
             ContextThemeWrapper ui = new ContextThemeWrapper(context, android.R.style.Theme_Material_Dialog);
             SharedPreferences sp = prefs();
@@ -222,7 +227,7 @@ public final class SezOverlay {
             header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
             header.addView(drag);
             panel.addView(header);
-            panel.addView(text(ui, "EMG rush control", 12.0f, Color.rgb(130, 150, 175), false));
+            panel.addView(text(ui, "⚡ EMG RUSH MODE", 13.0f, Color.rgb(0, 210, 255), true));
 
             View divider = new View(ui);
             divider.setBackgroundColor(Color.rgb(38, 52, 68));
@@ -295,6 +300,25 @@ public final class SezOverlay {
                 }
             });
 
+            final boolean[] emgOn = {prefs.getDodgeEnabled() && prefs.getRespawnIfFarEnabled()};
+            final TextView emg = button(ui, emgOn[0] ? "⚡ EMG RUSH: ON" : "EMG RUSH: OFF",
+                    emgOn[0] ? Color.rgb(0, 165, 145) : Color.rgb(55, 65, 80));
+            emg.setTextSize(15.0f);
+            LinearLayout.LayoutParams emgLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
+            emgLp.topMargin = dp(4);
+            emgLp.bottomMargin = dp(2);
+            panel.addView(emg, emgLp);
+            TextView emgHint = text(ui, "Dodge + respawn + rush", 11.0f, Color.rgb(130, 150, 175), false);
+            emgHint.setGravity(Gravity.CENTER);
+            panel.addView(emgHint);
+            TextView massLabel = text(ui, "MASS BOOST: AUTO (3x)", 11.0f, Color.rgb(255, 200, 80), true);
+            massLabel.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams massLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            massLp.bottomMargin = dp(4);
+            panel.addView(massLabel, massLp);
+
             LinearLayout connectRow = new LinearLayout(ui);
             connectRow.setOrientation(LinearLayout.HORIZONTAL);
             TextView connect = button(ui, "Connect", Color.rgb(0, 120, 150));
@@ -303,27 +327,9 @@ public final class SezOverlay {
             connectRow.addView(disconnect, buttonLp(1.0f));
             panel.addView(connectRow);
 
-            final boolean[] emgOn = {prefs.getDodgeEnabled() && prefs.getRespawnIfFarEnabled()};
-            LinearLayout emgRow = new LinearLayout(ui);
-            emgRow.setOrientation(LinearLayout.HORIZONTAL);
-            emgRow.setGravity(Gravity.CENTER_VERTICAL);
-            final TextView emg = pill(ui, emgOn[0] ? "EMG ON" : "EMG OFF",
-                    emgOn[0] ? Color.rgb(0, 150, 136) : Color.rgb(60, 72, 88));
-            TextView emgHint = text(ui, "Dodge + respawn", 12.0f, Color.rgb(130, 150, 175), false);
-            LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
-            hintLp.leftMargin = dp(10);
-            emgRow.addView(emg);
-            emgRow.addView(emgHint, hintLp);
-            LinearLayout.LayoutParams emgLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            emgLp.topMargin = dp(6);
-            emgLp.bottomMargin = dp(6);
-            panel.addView(emgRow, emgLp);
-
             LinearLayout actionRow = new LinearLayout(ui);
             actionRow.setOrientation(LinearLayout.HORIZONTAL);
-            TextView add = button(ui, "Add 45", Color.rgb(45, 70, 105));
+            TextView add = button(ui, "Add 80", Color.rgb(45, 70, 105));
             TextView close = button(ui, "Close", Color.rgb(55, 65, 80));
             actionRow.addView(add, buttonLp(1.0f));
             actionRow.addView(close, buttonLp(1.0f));
@@ -441,20 +447,24 @@ public final class SezOverlay {
                 public void onClick(View v) {
                     try {
                         persistInputs(engine, party, name);
-                        engine.createGuestBotsAsync(45,
-                                new Function0<Unit>() {
-                                    @Override
-                                    public Unit invoke() {
-                                        return Unit.INSTANCE;
-                                    }
-                                },
+                        Function0<Unit> onOne = new Function0<Unit>() {
+                            @Override
+                            public Unit invoke() {
+                                return Unit.INSTANCE;
+                            }
+                        };
+                        Function3<Integer, Integer, String, Unit> onDone =
                                 new Function3<Integer, Integer, String, Unit>() {
-                                    @Override
-                                    public Unit invoke(Integer created, Integer failed, String message) {
-                                        return Unit.INSTANCE;
-                                    }
-                                });
-                        toast("Luodaan botteja (max 45)...");
+                            @Override
+                            public Unit invoke(Integer created, Integer failed, String message) {
+                                engine.buyMassBoost24hForEligible();
+                                return Unit.INSTANCE;
+                            }
+                        };
+                        for (int i = 0; i < 8; i++) {
+                            engine.createGuestBotsAsync(10, onOne, onDone);
+                        }
+                        toast("Luodaan botteja (max 80, rinnakkain)...");
                     } catch (Throwable t) {
                         Log.e(TAG, "add bots failed", t);
                         toastError(t);
@@ -477,7 +487,7 @@ public final class SezOverlay {
                         emgOn[0] = !emgOn[0];
                         engine.setDodgeEnabled(emgOn[0]);
                         engine.setRespawnIfFar(Boolean.valueOf(emgOn[0]), Float.valueOf(3500.0f));
-                        emg.setText(emgOn[0] ? "EMG ON" : "EMG OFF");
+                        emg.setText(emgOn[0] ? "⚡ EMG RUSH: ON" : "EMG RUSH: OFF");
                         emg.setBackground(rounded(emgOn[0] ? Color.rgb(0, 150, 136) : Color.rgb(60, 72, 88),
                                 Color.rgb(0, 210, 255), 12));
                     } catch (Throwable t) {

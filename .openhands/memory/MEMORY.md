@@ -75,8 +75,10 @@ is the original reference.
   Connect/Disconnect/Add 45/EMG/Close, recent values. Source in
   `android/src/com/sezbots/app/SezOverlay.java`.
 - Dodge lives in `NioBotEngine$BotSession.computeSteering`; jadx fails on it,
-  use baksmali. Current: 1.04 threshold, 320 range, 2.8 size, virus 90..110
+  use baksmali. Current: 1.04 threshold, 320 range, 2.8 size, virus 98..102
   when max size > 133.
+- Max 80 bots; creation uses a 6-thread fixed pool and Add 80 fires 8x10.
+  Mass boost auto-runs on connect/menu/Add 80; owned expired boosts re-activate.
 - Signing key now committed at `signing/sezbots.keystore` (see
   `signing/README.md`). Old key was lost with /tmp; v4 needs one uninstall.
 - Built by patching smali -> assemble classes.dex -> replace in original zip

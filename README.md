@@ -101,15 +101,22 @@ androguard-työkaluilla.
 - Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
-- **Max 45 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
-  tallennettuja botteja on enintään 45. Kun botteja on 1–44 **ja botti on
-  aktiivinen**, auto-refill luo yhden uuden botin kerrallaan, jotta luonti ei
-  lagaa. Ennen connectia poolia ei täytetä turhaan.
+- **Max 80 bottia.** `createGuestBotsAsync()` rajaa erän aina niin, että
+  tallennettuja botteja on enintään 80. **Add 80** käynnistää 8 rinnakkaista
+  luontierää (10 bottia per erä, 6 säiettä), joten botit syntyvät selvästi
+  nopeammin. Auto-refill luo 8 bottia kerrallaan ja tarkistaa 80:n rajan.
+- **Mass Boost 3x 24h automaattisesti:** `buyMassBoost24hForEligible()`
+  aktivoidaan Connectissa, Add 80:ssä ja SEZ-valikon avauksessa. Se ostaa
+  boostin jos kolikoita on ≥990, ja aktivoi uudelleen jo omistetun mutta
+  vanhentuneen boostin. Overlay näyttää `MASS BOOST: AUTO (3x)`.
+- **EMG korostettu:** valikon yläosassa on iso, täysleveä
+  `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
+  pois. EMG on oletuksena päällä.
 - **SEZ-overlay:** kelluva SEZ-nappi on **raahattava** mihin tahansa. Valikko
   on tumma, läpinäkymätön ja myös **raahattava** otsikkoriviltä. Siinä on
   Party code- ja Target name -kentät (viimeiset 10 ehdotetaan), niiden alla
-  live-yhteenveto `Party: ... Target: ...`, Connect, Disconnect, **Add 45**,
-  EMG ON/OFF ja Close. Valikko on 340 dp korkea ScrollView, joten se **skrollaa**
+  live-yhteenveto `Party: ... Target: ...`, Connect, Disconnect, **Add 80**,
+  EMG RUSH ja Close. Valikko on 340 dp korkea ScrollView, joten se **skrollaa**
   ja aukeaa ylös, jotta näppäimistö ei peitä kenttiä. Näppäimistön **Next**
   siirtää party-kentästä target-kenttään ja **Done** sulkee näppäimistön.
   Close ja ulkopuolelle napautus **tallentavat** syötetyt arvot, joten nimi ja
@@ -126,17 +133,20 @@ androguard-työkaluilla.
 
 ### Miten botit luodaan ja yhteys muodostetaan
 
-1. **Guest-token:** `createGuestBotsAsync()` pyytää lobbylta guest-tokenin
-   yksi kerrallaan, tallentaa `SavedBotRecord`-tietueen (token, device-id,
-   nickname) `bots_pool.json`-tiedostoon ja rajaa poolin 45 bottiin.
-2. **Lobby-yhteys:** `connectAndTrackAll(party, target)` avaa jokaiselle
+1. **Guest-token:** `createGuestBotsAsync()` pyytää lobbylta guest-tokeneita
+   rinnakkain (6 säiettä, 8 erää × 10 bottia), tallentaa `SavedBotRecord`-tietueen
+   (token, device-id, nickname) `bots_pool.json`-tiedostoon ja rajaa poolin
+   80 bottiin.
+2. **Mass boost:** `buyMassBoost24hForEligible()` ostaa/aktivoi 3x 24h
+   -boostin jokaiselle botille, jolla on kolikoita tai omistettu boost.
+3. **Lobby-yhteys:** `connectAndTrackAll(party, target)` avaa jokaiselle
    botille socketin lobbyyn, liittyy partyyn ja siirtyy arena-palvelimelle.
-3. **Arena:** botti spawnaa, lukee world-paketteja, seuraa target-nimeä ja
+4. **Arena:** botti spawnaa, lukee world-paketteja, seuraa target-nimeä ja
    lähettää move-paketteja. `computeSteering` yhdistää target-vektorin ja
    väistövektorin; dodge on päällä EMG-tilassa.
-4. **Auto-feed:** kun botti on tarpeeksi lähellä targetia ja tarpeeksi iso,
+5. **Auto-feed:** kun botti on tarpeeksi lähellä targetia ja tarpeeksi iso,
    se lähettää feed-paketin targetille.
-5. **Foreground service** pitää yhteydet elossa ja näyttää ilmoituksen.
+6. **Foreground service** pitää yhteydet elossa ja näyttää ilmoituksen.
 
 ### Asennus
 
@@ -156,14 +166,18 @@ androguard-työkaluilla.
 5. Pidä target-nimi eri kuin botin nimi. Botti seuraa targetia ja syöttää
    massaa, kun se on tarpeeksi lähellä.
 6. Pelin aikana **raahaa SEZ-nappi** haluamaasi kohtaan ja napauta sitä.
-   Valikossa on party-koodi, target-nimi, live-yhteenveto, Connect,
-   Disconnect, **Add 45**, EMG ON/OFF ja Close. Valikko skrollaa, sitä voi
-   raahata otsikkoriviltä ja se on läpinäkymätön. Close tallentaa syötteet.
+   Valikossa on party-koodi, target-nimi, live-yhteenveto, iso
+   **⚡ EMG RUSH** -painike, Connect, Disconnect, **Add 80** ja Close.
+   Valikko skrollaa, sitä voi raahata otsikkoriviltä ja se on läpinäkymätön.
+   Close tallentaa syötteet; mass boost aktivoidaan automaattisesti.
 
 ### Rajoitukset
 
-- Palvelin voi rate-limittaa guest-bottien luontia; yhden botin luonti kestää
-  muutaman sekunnin. Auto-refill luo siksi vain yhden kerrallaan.
+- Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti ajetaan
+  6 säikeellä; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
+  Auto-refill luo 8 bottia kerrallaan.
+- Mass Boost 3x 24h vaatii joko omistetun boostin tai vähintään 990 kolikkoa.
+  Jos botilla ei ole kumpaakaan, serveri ei anna boostia.
 - Mobiiliprotokolla ja client-versio (26.6.0 / 530) voivat vanhentua. Jos
   palvelin hylkii botteja, tarvitaan uusi client-versio.
 - Overlay vaatii erillisen käyttöoikeuden; ilman sitä SEZ-nappi ei näy.
@@ -172,7 +186,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-1337d1a5b8b36fc07398eb649158da46025173fa50e06afd124c2007be8cc42e  SezBots.apk
+3ba4312ad22681154ffd7cff747de9353ce7e3c7fc60468fe9e0abdf357cec9d  SezBots.apk
 ```
 
 ## Testit
@@ -186,7 +200,7 @@ python3 tests/test_apk.py
 
 `test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
 v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
-45-rajalogiikan, auto-refillin, overlayn ja rajattomat creditit. `jadx` on
+80-rajalogiikan, rinnakkaisen luonnin, mass boostin, auto-refillin ja overlayn. `jadx` on
 valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat

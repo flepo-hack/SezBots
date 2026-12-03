@@ -49,8 +49,9 @@ def main():
         check("overlay referenced from classes.dex", b"Lcom/sezbots/app/SezOverlay;" in dex1)
         check("new package in dex", b"com/sezbots/app" in dex1)
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
-        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 45",
-                     "EMG ON", "menu_x", "recent_codes", "createGuestBotsAsync",
+        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 80",
+                     "EMG RUSH", "Dodge + respawn + rush", "MASS BOOST: AUTO (3x)",
+                     "menu_x", "recent_codes", "createGuestBotsAsync",
                      "connectAndTrackAll", "Party: ", "Target: "):
             check(f"overlay contains {text}", text.encode() in dex2)
 
@@ -93,6 +94,26 @@ def main():
         emethods = {m.get_name() for m in engine.get_methods()} if engine else set()
         check("engine maybeRefill", "maybeRefill" in emethods)
         check("engine isAnyActive", "isAnyActive" in emethods)
+        check("engine mass boost method", "buyMassBoost24hForEligible" in emethods)
+
+        def method_ops(name):
+            m = next((m for m in engine.get_methods() if m.get_name() == name), None)
+            return [ins.get_output() for ins in m.get_instructions()] if m else []
+
+        create_ops = method_ops("createGuestBotsAsync")
+        check("engine create cap 80", any(", 80" in o for o in create_ops))
+        check("engine auto mass boost on connect",
+              any("buyMassBoost24hForEligible" in o for o in method_ops("connectAndTrackAll")))
+        boost_ops = method_ops("buyMassBoost24hForEligible")
+        check("engine re-activates owned boost",
+              any("getMassBoost24hOwned" in o for o in boost_ops)
+              and any("getMassBoost24hUntilSec" in o for o in boost_ops))
+        check("engine fixed create pool",
+              any("newFixedThreadPool" in ins.get_output()
+                  for m in engine.get_methods() for ins in m.get_instructions()))
+        check("engine refill batch 8", any(", 8" in o for o in method_ops("maybeRefill")))
+        check("engine lambda cap 80",
+              any(", 80" in o for o in method_ops("createGuestBotsAsync$lambda$30")))
         session = next(
             (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/NioBotEngine$BotSession;"),
             None,
