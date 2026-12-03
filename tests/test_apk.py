@@ -185,14 +185,6 @@ def main():
         check("profile boost secs max",
               any("2147483647" in o for o in profile_ops("getMassBoost24hSecs")))
         session_methods = {m.get_name() for m in session.get_methods()} if session else set()
-        check("engine massCells field", b"massCells" in dex1)
-        check("engine pickEatTarget", "pickEatTarget" in session_methods)
-        ingest = next((m for m in session.get_methods() if m.get_name() == "ingestWorld"), None) if session else None
-        ingest_ops = [ins.get_output() for ins in ingest.get_instructions()] if ingest else []
-        check("engine mass type 2 parsed", any("massCells" in o for o in ingest_ops))
-        tick = next((m for m in session.get_methods() if m.get_name() == "onTick"), None) if session else None
-        tick_ops = [ins.get_output() for ins in tick.get_instructions()] if tick else []
-        check("engine eat target wired", any("pickEatTarget" in o for o in tick_ops))
         steering = next(
             (m for m in session.get_methods() if m.get_name() == "computeSteering"),
             None,
