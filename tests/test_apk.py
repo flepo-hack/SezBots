@@ -170,6 +170,28 @@ def main():
               any("9223372036854775807" in o for o in record_ops("getMassBoost24hUntilSec")))
         check("engine boost buy disabled",
               any(", 0" in o for o in record_ops("canBuyMassBoost24h")))
+        profile = next(
+            (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/protocol/UserProfile;"),
+            None,
+        )
+
+        def profile_ops(name):
+            m = next((m for m in profile.get_methods() if m.get_name() == name), None) if profile else None
+            return [ins.get_output() for ins in m.get_instructions()] if m else []
+
+        check("profile boost owned forced",
+              any(", 1" in o for o in profile_ops("getMassBoost24hOwned")))
+        check("profile boost secs max",
+              any("2147483647" in o for o in profile_ops("getMassBoost24hSecs")))
+        session_methods = {m.get_name() for m in session.get_methods()} if session else set()
+        check("engine massCells field", b"massCells" in dex1)
+        check("engine pickEatTarget", "pickEatTarget" in session_methods)
+        ingest = next((m for m in session.get_methods() if m.get_name() == "ingestWorld"), None) if session else None
+        ingest_ops = [ins.get_output() for ins in ingest.get_instructions()] if ingest else []
+        check("engine mass type 2 parsed", any("massCells" in o for o in ingest_ops))
+        tick = next((m for m in session.get_methods() if m.get_name() == "onTick"), None) if session else None
+        tick_ops = [ins.get_output() for ins in tick.get_instructions()] if tick else []
+        check("engine eat target wired", any("pickEatTarget" in o for o in tick_ops))
         steering = next(
             (m for m in session.get_methods() if m.get_name() == "computeSteering"),
             None,

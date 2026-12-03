@@ -109,12 +109,17 @@ androguard-työkaluilla.
   valmistuu noin **40–70 sekunnissa** (rate limit voi lisätä 15 s cooldownin).
   Auto-refill luo yhden botin kerrallaan vain idle-tilassa ja tarkistaa 80:n rajan.
 - **Mass Boost 3x 24h aina päällä ja maksimissa:** osto- ja kolikkologiikka
-  on poistettu. `SavedBotRecord` näyttää jokaiselle botille `owned=1` ja
-  `until=Long.MAX_VALUE`, joten UI näyttää boostin aina aktiivisena.
+  on poistettu. Sekä `SavedBotRecord` että `UserProfile` näyttävät jokaiselle
+  botille `owned=1`, `until=Long.MAX_VALUE` ja `secs=Integer.MAX_VALUE`,
+  joten myös Status & Mass Boost -näkymä näyttää boostin aina aktiivisena.
   `flushPendingBuy()` lähettää aina `buildActivateBoost("mass_boost_3x_24h")`
   eikä enää koskaan `buildSoftPurchase`-pyyntöä. `maybeRefill()` tarkistaa
   tilanteen 30 s välein. Overlay näyttää `MASS BOOST: AUTO (3x)`.
   Clientissä ei ole korkeampaa boost-tieria kuin 3x 24h.
+- **Massan syönti matkalla:** serverin type 2 -massapalat tallennetaan nyt
+  `massCells`-karttaan. `pickEatTarget()` valitsee lähimmän syötävän massan
+  400 yksikön säteeltä, ja botti kääntyy syömään sen matkalla targetille.
+  Jos targetia ei ole asetettu, botti menee suoraan lähimmän massan luo.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
   pois. EMG on oletuksena päällä.
@@ -191,7 +196,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-cc3e5ba3db52e8a1684d6999c2e152fbb386c230df909e8746dbabf48a331ab1  SezBots.apk
+0a380d18df9918916ec358ea9ba0e36fa61cff752c5a7cd2d427bb616944a00d  SezBots.apk
 ```
 
 ## Testit

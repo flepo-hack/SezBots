@@ -82,7 +82,9 @@ is the original reference.
   Creation delay is fixed 0.5-0.9 s per bot (no count-based slowdown).
   maybeRefill also calls buyMassBoost24hForEligible() every 30 s via
   lastMassBoostCheckMs. Mass boost is forced always-on/max: no coin/purchase
-  logic; getters forced, flushPendingBuy always sends buildActivateBoost.
+  logic; getters forced (SavedBotRecord AND UserProfile), flushPendingBuy
+  always sends buildActivateBoost. BotSession.massCells stores type-2 ejected
+  mass; pickEatTarget() diverts to nearest edible mass within 400 units.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
