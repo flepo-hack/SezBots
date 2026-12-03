@@ -101,11 +101,11 @@ androguard-työkaluilla.
 - Auto-feed: kun botti on enintään 140 px päässä targetista, sen suurin solu
   on vähintään 35 ja edellisestä syötöstä on vähintään 250 ms, botti lähettää
   feed-paketin targetille.
-- **Max 80 bottia, yksi kerrallaan.** `createGuestBotsAsync()` rajaa erän
-  niin, että tallennettuja botteja on enintään 80. Jokaisen botin jälkeen
-  odotetaan **0.7 s**, joten 80 bottia valmistuu noin **56 sekunnissa**
+- **Max 15 bottia, yksi kerrallaan.** `createGuestBotsAsync()` rajaa erän
+  niin, että tallennettuja botteja on enintään 15. Jokaisen botin jälkeen
+  odotetaan **1.4 s**, joten 15 bottia valmistuu noin **21 sekunnissa**
   (rate limit voi lisätä 15 s cooldownin). Auto-refill luo yhden botin
-  kerrallaan vain idle-tilassa ja kunnioittaa 80:n rajaa.
+  kerrallaan vain idle-tilassa ja kunnioittaa 15:n rajaa.
 - **Mass Boost 3x 24h aina päällä ja maksimissa:** osto- ja kolikkologiikka
   on poistettu. Sekä `SavedBotRecord` että `UserProfile` näyttävät jokaiselle
   botille `owned=1`, `until=Long.MAX_VALUE` ja `secs=Integer.MAX_VALUE`,
@@ -116,7 +116,7 @@ androguard-työkaluilla.
   lähetetä. `maybeRefill()` tarkistaa tilanteen 30 s välein. Overlay näyttää
   `MASS BOOST: AUTO (3x)`. Clientissä ei ole korkeampaa boost-tieria kuin 3x 24h.
 - **Dodge:** vakaa painotettu väistö + viruslogiikka.
-- **Massan syönti** on toistaiseksi poistettu, koska se liittyi Add 80
+- **Massan syönti** on toistaiseksi poistettu, koska se liittyi Add 15
   -crashiin. Palautetaan erikseen, kun botin luonti on varmasti vakaa.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
@@ -124,7 +124,7 @@ androguard-työkaluilla.
 - **SEZ-overlay:** kelluva SEZ-nappi on **raahattava** mihin tahansa. Valikko
   on tumma, läpinäkymätön ja myös **raahattava** otsikkoriviltä. Siinä on
   Party code- ja Target name -kentät (viimeiset 10 ehdotetaan), niiden alla
-  live-yhteenveto `Party: ... Target: ...`, Connect, Disconnect, **Add 80**,
+  live-yhteenveto `Party: ... Target: ...`, Connect, Disconnect, **Add 15**,
   EMG RUSH ja Close. Valikko on 340 dp korkea ScrollView, joten se **skrollaa**
   ja aukeaa ylös, jotta näppäimistö ei peitä kenttiä. Näppäimistön **Next**
   siirtää party-kentästä target-kenttään ja **Done** sulkee näppäimistön.
@@ -144,7 +144,7 @@ androguard-työkaluilla.
 
 1. **Guest-token:** `createGuestBotsAsync()` pyytää lobbylta guest-tokeneita
    yksi kerrallaan, tallentaa `SavedBotRecord`-tietueen (token, device-id,
-   nickname) `bots_pool.json`-tiedostoon ja rajaa poolin 80 bottiin.
+   nickname) `bots_pool.json`-tiedostoon ja rajaa poolin 15 bottiin.
 2. **Mass boost:** `buyMassBoost24hForEligible()` ostaa/aktivoi 3x 24h
    -boostin jokaiselle botille, jolla on kolikoita tai omistettu boost.
 3. **Lobby-yhteys:** `connectAndTrackAll(party, target)` avaa jokaiselle
@@ -175,13 +175,13 @@ androguard-työkaluilla.
    massaa, kun se on tarpeeksi lähellä.
 6. Pelin aikana **raahaa SEZ-nappi** haluamaasi kohtaan ja napauta sitä.
    Valikossa on party-koodi, target-nimi, live-yhteenveto, iso
-   **⚡ EMG RUSH** -painike, Connect, Disconnect, **Add 80** ja Close.
+   **⚡ EMG RUSH** -painike, Connect, Disconnect, **Add 15** ja Close.
    Valikko skrollaa, sitä voi raahata otsikkoriviltä ja se on läpinäkymätön.
    Close tallentaa syötteet; mass boost aktivoidaan automaattisesti.
 
 ### Rajoitukset
 
-- Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti on yksi
+- Palvelin voi rate-limittaa guest-bottien luontia. 15 botin luonti on yksi
   jono; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
   Auto-refill luo yhden botin kerrallaan vain idle-tilassa.
 - Mass Boost näytetään ja käsitellään clientissä aina päällä ja maksimissa
@@ -194,7 +194,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-4e028ab68bfc6172e2d5e53c25487468a94b39cd5346f5da8f25c7173c8a97e2  SezBots.apk
+0cfb3b7ecccc799774725ad61468b988201587ec79f1c958f3fc24fe9c605576  SezBots.apk
 ```
 
 ## Testit
@@ -208,7 +208,7 @@ python3 tests/test_apk.py
 
 `test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
 v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
-80-rajalogiikan, nopean kiinteän luontiviiveen, mass boostin, auto-refillin ja overlayn. `jadx` on
+15-rajalogiikan, nopean kiinteän luontiviiveen, mass boostin, auto-refillin ja overlayn. `jadx` on
 valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat

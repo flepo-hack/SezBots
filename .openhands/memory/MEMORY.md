@@ -86,7 +86,7 @@ is the original reference.
   always sends buildActivateBoost on each guest BotSession. BotSession.massCells
   stores type-2 ejected mass; pickEatTarget() diverts to nearest edible mass
   within 400 units, but only if no >1.04x threat is within 250 units.
-  Creation is 1 bot per 0.7 s, cap 80; refill 1 bot.
+  Creation is 1 bot per 1.4 s, cap 15; refill 1 bot.
   v14-v15 crashed on launch; v16 rolled back to v13. v17 rolls back further
   to the v12 engine (no massCells/pickEatTarget) because Add 80 crashed;
   keeps 5-bot burst, refill=5, forced UserProfile boost, creatingFlag guard.

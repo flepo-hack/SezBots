@@ -49,7 +49,7 @@ def main():
         check("overlay referenced from classes.dex", b"Lcom/sezbots/app/SezOverlay;" in dex1)
         check("new package in dex", b"com/sezbots/app" in dex1)
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
-        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 80",
+        for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 15",
                      "EMG RUSH", "Dodge + respawn + rush", "MASS BOOST: AUTO (3x)",
                      "Luonti on jo käynnissä...", "Valmis: ", "menu_x", "recent_codes",
                      "createGuestBotsAsync", "connectAndTrackAll",
@@ -103,7 +103,7 @@ def main():
             return [ins.get_output() for ins in m.get_instructions()] if m else []
 
         create_ops = method_ops("createGuestBotsAsync")
-        check("engine create cap 80", any(", 80" in o for o in create_ops))
+        check("engine create cap 15", any(", 15" in o for o in create_ops))
         check("engine auto mass boost on connect",
               any("buyMassBoost24hForEligible" in o for o in method_ops("connectAndTrackAll")))
         boost_ops = method_ops("buyMassBoost24hForEligible")
@@ -124,7 +124,7 @@ def main():
         refill_ops = method_ops("maybeRefill")
         refill_method = next((m for m in engine.get_methods()
                               if m.get_name() == "maybeRefill"), None)
-        check("engine refill cap 80", any(", 80" in o for o in refill_ops))
+        check("engine refill cap 15", any(", 15" in o for o in refill_ops))
         check("engine refill single bot", any(", 1" in o for o in refill_ops))
         check("engine refill only when idle",
               refill_method is not None and any(
@@ -133,8 +133,8 @@ def main():
         check("engine periodic mass boost call",
               any("buyMassBoost24hForEligible" in o for o in refill_ops))
         lambda_ops = method_ops("createGuestBotsAsync$lambda$30")
-        check("engine lambda cap 80", any(", 80" in o for o in lambda_ops))
-        check("engine spawn delay 700", any(", 700" in o for o in lambda_ops))
+        check("engine lambda cap 15", any(", 15" in o for o in lambda_ops))
+        check("engine spawn delay 1400", any(", 1400" in o for o in lambda_ops))
         check("engine no slow 3200 delay", not any(", 3200" in o for o in lambda_ops))
         check("engine mass boost does not force connect",
               not any("requestConnectLobbyOnly" in o for o in boost_ops))
