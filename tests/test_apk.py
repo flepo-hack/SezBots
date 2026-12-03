@@ -49,6 +49,41 @@ def main():
         check("overlay referenced from classes.dex", b"Lcom/sezbots/app/SezOverlay;" in dex1)
         check("new package in dex", b"com/sezbots/app" in dex1)
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
+        check("overlay no longer uses INSTANCE", b"INSTANCE" not in dex2)
+        check("overlay has Companion field", b"Companion" in dex2)
+
+    try:
+        import logging
+        from androguard.core.dex import DEX
+
+        logging.disable(logging.CRITICAL)
+        d2 = DEX(dex2)
+        sez = None
+        companion_ref = False
+        for c in d2.get_classes():
+            if c.get_name() == "Lcom/sezbots/app/SezOverlay;":
+                sez = c
+            if "SezOverlay" in c.get_name():
+                for m in c.get_methods():
+                    for ins in m.get_instructions():
+                        if "BotForegroundService;->Companion" in ins.get_output():
+                            companion_ref = True
+        methods = {m.get_name() for m in sez.get_methods()} if sez else set()
+        check("overlay class present", sez is not None)
+        check("overlay showPopup", "showPopup" in methods)
+        check("overlay recentNames", "recentNames" in methods)
+        check("overlay uses BotForegroundService.Companion", companion_ref)
+
+        d1 = DEX(dex1)
+        engine = next(
+            (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/NioBotEngine;"),
+            None,
+        )
+        emethods = {m.get_name() for m in engine.get_methods()} if engine else set()
+        check("engine maybeRefill", "maybeRefill" in emethods)
+        check("engine isAnyActive", "isAnyActive" in emethods)
+    except ImportError:
+        print("SKIP androguard")
 
     aapt = shutil.which("aapt")
     if aapt:

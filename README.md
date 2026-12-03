@@ -106,6 +106,9 @@ androguard-työkaluilla.
   `PopupWindow`-toteutusta ja jokainen virhe näytetään Toastina, joten
   sovellus ei kaadu. Overlay vaatii "Display over other apps" -oikeuden;
   sovellus avaa overlay-asetukset ensimmäisellä kerralla.
+- **SEZ-napin `NoSuchFieldError` korjattu:** overlay viittasi vahingossa
+  `BotForegroundService.INSTANCE`-kenttään, mutta oikea kenttä on
+  `BotForegroundService.Companion`. Nyt SEZ-valikko avautuu oikeasti.
 - **Vanhat nimet muistetaan:** overlay tallentaa viimeiset 10 target-nimeä ja
   ehdottaa niitä AutoComplete-kentässä. Myös botit, party-koodi, target ja
   EMG-tila säilyvät `bots_pool.json`-tiedostossa uudelleenkäynnistysten yli.
@@ -114,8 +117,14 @@ androguard-työkaluilla.
 
 ### Asennus
 
-1. Poista vanha `com.partybot.app`-versio vain, jos haluat pitää vain yhden
-   sovelluksen. Uusi paketti on eri, joten se ei päivity vanhan päälle.
+> **Tärkeä: allekirjoitus vaihtui.** Tämä buildi on allekirjoitettu uudella
+> avaimella (`signing/sezbots.keystore`, alias `sezbots`, salasana `sezbots`).
+> Android ei asenna tätä vanhan `com.sezbots.app`-version päälle, koska
+> allekirjoitus ei täsmää. **Poista vanha SezBots ensin** ja asenna tämä.
+> Vanhat botit/asetukset eivät valitettavasti siirry, koska uninstall poistaa
+> sovelluksen datan. Tästä eteenpäin päivitykset onnistuvat samalla avaimella.
+
+1. Poista vanha `com.sezbots.app` (ja halutessasi vanha `com.partybot.app`).
 2. Asenna `SezBots.apk`.
 3. Salli ilmoitukset, poista akun optimointi ja salli **Display over other
    apps** (Näytä muiden sovellusten päällä), jotta SEZ-overlay toimii.
@@ -138,7 +147,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-cda8ee66c2bcac7c8a3cded01c8cf42b48686a229f6659f4f09700229fad81f7  SezBots.apk
+70d403ee20bbaaae77a8377b37e8d85cc0b795f9c330ca038e5ee0bf099359f8  SezBots.apk
 ```
 
 ## Testit

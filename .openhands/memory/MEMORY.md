@@ -68,7 +68,11 @@ is the original reference.
   bots with one-at-a-time active-only auto-refill, floating SEZ overlay
   (PopupWindow, EMG/disconnect/target name, recent-name memory) via
   `classes2.dex` + SYSTEM_ALERT_WINDOW, versionName 6.0.0.
+- Overlay must use `BotForegroundService.Companion`, not `.INSTANCE`
+  (Kotlin companion field); `.INSTANCE` caused `NoSuchFieldError`.
+- Signing key now committed at `signing/sezbots.keystore` (see
+  `signing/README.md`). Old key was lost with /tmp; v4 needs one uninstall.
 - Built by patching smali -> assemble classes.dex -> replace in original zip
   -> patch binary manifest string pool -> zipalign -> apksigner v2/v3.
   apktool resource rebuild fails with the old Debian framework; avoid it.
-- SHA-256: `cda8ee66c2bcac7c8a3cded01c8cf42b48686a229f6659f4f09700229fad81f7`.
+- SHA-256: `70d403ee20bbaaae77a8377b37e8d85cc0b795f9c330ca038e5ee0bf099359f8`.
