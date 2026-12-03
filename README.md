@@ -116,14 +116,13 @@ androguard-työkaluilla.
   guest-accountilla eikä targetilla. `buildSoftPurchase`-pyyntöä ei enää
   lähetetä. `maybeRefill()` tarkistaa tilanteen 30 s välein. Overlay näyttää
   `MASS BOOST: AUTO (3x)`. Clientissä ei ole korkeampaa boost-tieria kuin 3x 24h.
-- **Massan syönti matkalla:** serverin type 2 -massapalat tallennetaan nyt
+- **Massan syönti matkalla:** serverin type 2 -massapalat tallennetaan
   `massCells`-karttaan. `pickEatTarget()` valitsee lähimmän syötävän massan
-  400 yksikön säteeltä, ja botti kääntyy syömään sen matkalla targetille.
+  200 yksikön säteeltä, ja botti kääntyy syömään sen matkalla targetille.
   Jos targetia ei ole asetettu, botti menee suoraan lähimmän massan luo.
-- **Fiksumpi dodge:** ennen massan syömiseen kääntymistä botti tarkistaa,
-  onko 250 yksikön sisällä isompaa solua (yli 1.04× oma pienin solu). Jos on,
-  se ei lähde massan perään vaan väistää ensin. Muuten dodge käyttää samaa
-  painotettua väistövektoria ja viruslogiikkaa kuin ennenkin.
+- **Dodge:** vakaa painotettu väistö + viruslogiikka. Uusi threat-aware
+  massahaku poistettiin, koska se aiheutti startup-crashin. Perus-dodge
+  toimii kuten vakaassa versiossa.
 - **EMG korostettu:** valikon yläosassa on iso, täysleveä
   `⚡ EMG RUSH: ON/OFF` -painike. ON = dodge + respawn + rush; OFF = molemmat
   pois. EMG on oletuksena päällä.
@@ -200,7 +199,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-aebdc5902bdfcc0179d6075747b772b38d1a24dacec0242b317afb11e375e782  SezBots.apk
+983e3376d61c3b824fd7177da7408b15c804797124fc080e7f574092ade9c85d  SezBots.apk
 ```
 
 ## Testit

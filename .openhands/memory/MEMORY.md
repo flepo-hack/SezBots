@@ -87,7 +87,8 @@ is the original reference.
   stores type-2 ejected mass; pickEatTarget() diverts to nearest edible mass
   within 400 units, but only if no >1.04x threat is within 250 units.
   Creation bursts 5 bots (sleep only every 5th), cap 80; refill also 5.
-  v15 fixed a verifier crash in pickEatTarget by keeping float register types.
+  v14-v15 crashed on launch; v16 rolls back to the v13 APK base and only
+  adds the 5-bot burst, dropping the threat-aware picker path.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
   maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
