@@ -51,8 +51,8 @@ def main():
         check("old package removed", b"com/partybot/app" not in dex1 and b"com/partybot/app" not in dex2)
         for text in ("Party code", "Target name", "Connect", "Disconnect", "Add 80",
                      "EMG RUSH", "Dodge + respawn + rush", "MASS BOOST: AUTO (3x)",
-                     "menu_x", "recent_codes", "createGuestBotsAsync",
-                     "connectAndTrackAll", "Party: ", "Target: "):
+                     "Luonti on jo käynnissä...", "Valmis: ", "menu_x", "recent_codes",
+                     "createGuestBotsAsync", "connectAndTrackAll", "Party: ", "Target: "):
             check(f"overlay contains {text}", text.encode() in dex2)
 
     try:
@@ -116,9 +116,23 @@ def main():
         check("engine fixed create pool",
               any("newFixedThreadPool" in ins.get_output()
                   for m in engine.get_methods() for ins in m.get_instructions()))
-        check("engine refill cap 80", any(", 80" in o for o in method_ops("maybeRefill")))
-        check("engine lambda cap 80",
-              any(", 80" in o for o in method_ops("createGuestBotsAsync$lambda$30")))
+        refill_ops = method_ops("maybeRefill")
+        refill_method = next((m for m in engine.get_methods()
+                              if m.get_name() == "maybeRefill"), None)
+        check("engine refill cap 80", any(", 80" in o for o in refill_ops))
+        check("engine refill single bot", any(", 1" in o for o in refill_ops))
+        check("engine refill only when idle",
+              refill_method is not None and any(
+                  i.get_name() == "if-nez" for i in refill_method.get_instructions()))
+        lambda_ops = method_ops("createGuestBotsAsync$lambda$30")
+        check("engine lambda cap 80", any(", 80" in o for o in lambda_ops))
+        check("engine adaptive thresholds 20/50",
+              any(", 20" in o for o in lambda_ops) and any(", 50" in o for o in lambda_ops))
+        check("engine adaptive fast delay 900", any(", 900" in o for o in lambda_ops))
+        check("engine adaptive mid delay 1800", any(", 1800" in o for o in lambda_ops))
+        check("engine adaptive slow delay 3200", any(", 3200" in o for o in lambda_ops))
+        check("engine mass boost does not force connect",
+              not any("requestConnectLobbyOnly" in o for o in boost_ops))
         session = next(
             (c for c in d1.get_classes() if c.get_name() == "Lcom/sezbots/app/engine/NioBotEngine$BotSession;"),
             None,

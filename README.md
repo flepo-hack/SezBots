@@ -105,7 +105,7 @@ androguard-työkaluilla.
   tallennettuja botteja on enintään 80. **Add 80** luo botit yksi kerrallaan
   yhdessä jonossa. Rinnakkainen luonti palautettiin varmaksi, koska se osui
   serverin rate limittiin eivätkä botit tulleet lainkaan. Auto-refill luo
-  8 bottia kerrallaan ja tarkistaa 80:n rajan.
+  yhden botin kerrallaan vain idle-tilassa ja tarkistaa 80:n rajan.
 - **Mass Boost 3x 24h automaattisesti:** `buyMassBoost24hForEligible()`
   asettaa oston jonoon Connectissa, Add 80:ssä ja SEZ-valikon avauksessa.
   Se ei enää pakota lobby-yhteyttä, jotta bottien liittyminen ei rikkoudu.
@@ -177,7 +177,7 @@ androguard-työkaluilla.
 
 - Palvelin voi rate-limittaa guest-bottien luontia. 80 botin luonti on yksi
   jono; jos serveri sanoo "rate limit", luonti pitää 15 s cooldownin.
-  Auto-refill luo yhden botin kerrallaan.
+  Auto-refill luo yhden botin kerrallaan vain idle-tilassa.
 - Mass Boost 3x 24h vaatii joko omistetun boostin tai vähintään 990 kolikkoa.
   Jos botilla ei ole kumpaakaan, serveri ei anna boostia. Sovellus näyttää
   boostin aktiivisena vasta, kun serveri on vahvistanut sen.
@@ -189,7 +189,7 @@ androguard-työkaluilla.
 ### SHA-256
 
 ```text
-625d01a96827a3a3646831747e53a2c807ddd899ada4da9e4cbd02db439bdb53  SezBots.apk
+ff1c9a934cefff93bf659a43c54552662b1df22599a06017240fe6b4cac57889  SezBots.apk
 ```
 
 ## Testit
@@ -203,7 +203,7 @@ python3 tests/test_apk.py
 
 `test_apk.py` tarkistaa APK:n paketin, labelin, version, overlay-oikeuden,
 v2/v3-allekirjoituksen, zipalignin, `classes2.dex`-overlayn ja jadx:llä
-80-rajalogiikan, mass boostin, auto-refillin ja overlayn. `jadx` on
+80-rajalogiikan, adaptiivisen luontiviiveen, mass boostin, auto-refillin ja overlayn. `jadx` on
 valinnainen; jos sitä ei ole, testi ohittaa ne tarkistukset.
 
 Testit ajavat oikean `SezBots.user.js`-tiedoston Node-vm:ssä. Ne tarkistavat

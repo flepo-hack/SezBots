@@ -79,7 +79,9 @@ is the original reference.
   when max size > 133.
 - Max 80 bots; creation must stay single-threaded (parallel guest-token
   creation rate-limits and bots never appear). Add 80 calls createGuestBotsAsync(80).
+  Creation delay adapts: <20 bots 0.9-1.3 s, 20-49 1.8-2.4 s, 50+ 3.2-3.8 s.
   Mass boost only queues pending; never call requestConnectLobbyOnly from it.
+  maybeRefill must use if-nez on creatingFlag (refill only when idle).
 - Smali p0 is the LAST register. v7 crash: `.registers 8` meant p0=v7, and a
   wide `move-result-wide v6` clobbered `this`. Fix: `.registers 10`, wide v7/v8.
 - Signing key now committed at `signing/sezbots.keystore` (see

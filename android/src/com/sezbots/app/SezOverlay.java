@@ -442,9 +442,15 @@ public final class SezOverlay {
                 }
             });
 
+            final boolean[] addRunning = {false};
             add.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    if (addRunning[0]) {
+                        toast("Luonti on jo käynnissä...");
+                        return;
+                    }
+                    addRunning[0] = true;
                     try {
                         persistInputs(engine, party, name);
                         Function0<Unit> onOne = new Function0<Unit>() {
@@ -457,13 +463,16 @@ public final class SezOverlay {
                                 new Function3<Integer, Integer, String, Unit>() {
                             @Override
                             public Unit invoke(Integer created, Integer failed, String message) {
+                                addRunning[0] = false;
                                 engine.buyMassBoost24hForEligible();
+                                toast("Valmis: " + created + " luotu, " + failed + " epäonnistui");
                                 return Unit.INSTANCE;
                             }
                         };
                         engine.createGuestBotsAsync(80, onOne, onDone);
                         toast("Luodaan botteja (max 80)...");
                     } catch (Throwable t) {
+                        addRunning[0] = false;
                         Log.e(TAG, "add bots failed", t);
                         toastError(t);
                     }
