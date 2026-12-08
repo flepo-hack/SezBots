@@ -189,6 +189,14 @@ def main():
         tick = next((m for m in session.get_methods() if m.get_name() == "onTick"), None) if session else None
         tick_ops = [ins.get_output() for ins in tick.get_instructions()] if tick else []
         check("engine prey target wired", any("pickPreyTarget" in o for o in tick_ops))
+        check("engine safe target method", "pickSafeTarget" in session_methods)
+        check("engine guard target method", "pickGuardTarget" in session_methods)
+        check("engine virus feed method", "maybeFeedVirus" in session_methods)
+        check("engine split assist method", "maybeSplitForTarget" in session_methods)
+        check("engine safe target wired", any("pickSafeTarget" in o for o in tick_ops))
+        check("engine guard target wired", any("pickGuardTarget" in o for o in tick_ops))
+        check("engine virus feed wired", any("maybeFeedVirus" in o for o in tick_ops))
+        check("engine split assist wired", any("maybeSplitForTarget" in o for o in tick_ops))
         steering = next(
             (m for m in session.get_methods() if m.get_name() == "computeSteering"),
             None,

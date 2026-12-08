@@ -185,6 +185,20 @@ androguard-työkaluilla.
   sellainen löytyy, botti kääntyy sitä kohti ja isompi solu voi syödä
   pienemmän. Tämä toimii myös bot-vs-bot-tilanteissa.
 
+### Älykäs avustus
+
+- **Isompi kuin target:** `pickSafeTarget()` pysäyttää botin etenemisen
+  targetin päälle, `maybeFeedTarget()` syöttää massaa targetille ja
+  `maybeSplitForTarget()` jakautuu, jos botti on yli 1.1× targetin kokoinen
+  ja alle 100 yksikön päässä. Näin botti ei syö pelaajaa.
+- **Uhka targetin lähellä:** `pickGuardTarget()` etsii targetin läheltä
+  (alle 300 yksikköä) targettia isomman solun. Puolet boteista (nicknamen
+  hash) lähtee puolustamaan; loput jatkavat targetin seuraamista.
+- **Virus:** `virusCells` kerää ei-pelaajasolut, joiden koko on vähintään
+  90. `maybeFeedVirus()` syöttää massaa lähellä olevalle virukselle, jolloin
+  virus voi lentää uhkaa kohti. Tämä on paras arvio: palvelin päättää
+  lopullisen virusfysiikan.
+
 ### Level 100 + 3x Starting Mass
 
 Agar.io-palvelin päättää aloitusmassan: level 100 antaa noin 43 massaa ja
@@ -193,9 +207,11 @@ asettaa clientistä, koska palvelin tarkistaa tilin todellisen levelin ja
 boostin. Valmiiksi levutetut tilit toimivat vain niiden omilla
 sessiotokeneilla.
 
-Sovellus tukee valmiin guest-tokenin tuontia (`addBotByToken`). Tuore
-guest-tili alkaa level 1 -aloitusmassalla, joten level 100 + 3x vaatii
-valmiiksi levutetun ja boostatun tokenin. 3x-boostin aktivointipyyntö
+Sovellus tukee **oman** valmiin guest-tokenin tuontia
+(`addBotByToken`). Tuore guest-tili alkaa level 1 -aloitusmassalla, joten
+level 100 + 3x vaatii valmiiksi levutetun ja boostatun tokenin, jonka
+omistat. En hae enkä välitä varastettuja tilejä tai sessiotokeneita enkä
+kierrä pelin maksuja. 3x-boostin aktivointipyyntö
 (`mass_boost_3x_24h`) lähetetään edelleen jokaiselle botille.
 
 ### Rajoitukset
@@ -213,7 +229,7 @@ valmiiksi levutetun ja boostatun tokenin. 3x-boostin aktivointipyyntö
 ### SHA-256
 
 ```text
-5dfc69a18c8e086c12e56094c5aefcf7c6f717848d92d54afedc8a4800511829  SezBots.apk
+11ce3acdcf50bfce10f22ef4524d8a03c22d81c85d23629c08dd77c189fb3dde  SezBots.apk
 ```
 
 ## Testit
